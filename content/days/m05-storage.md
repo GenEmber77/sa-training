@@ -392,6 +392,7 @@ Score yourself 1–5 for each item and spend tomorrow's spare time on anything b
 1. Take the **official SAA-C03 practice question set** on AWS Skill Builder (free) under timed conditions.
 2. For every wrong answer, write one line: the keyword you missed and the rule you'll apply next time.
 3. Re-do the quizzes on days 6, 11, 15, 16 and 21 on this site without looking at notes.
+4. Take the [SAA-C03 practice exam](../practice/saa-c03.html) in practice mode now, and again in exam mode after day 35.
 
 ## Booking advice
 

@@ -6,6 +6,7 @@ A self-hosted learning site for becoming a solution architect on **AWS and Azure
 - **150 quiz questions** with explanations, aligned to SAA-C03, AZ-104 and AZ-305 (exam outlines checked November 2026).
 - **10 video tutorials** (1–1.5 minutes each, on-screen captions, no voice-over), rendered from code in `tools/videos.py`.
 - **8 practice projects**, from a static site on both clouds to a multi-cloud capstone design package.
+- **Practice exams:** a full-length SAA-C03 mock (65 questions, 130 minutes), AZ-104 and AZ-305 mocks (40 questions each, AZ-305 with a case study) and a 30-question quick quiz drawn from the daily lessons. Exam mode is timed with results by domain; practice mode shows each answer as you go.
 - **AWS ↔ Azure service map** with 140 rows, an exams page, and progress tracking that stays in your browser (back it up from the footer to move between phone and laptop).
 
 ## Put it on your Lightsail server
@@ -61,6 +62,7 @@ content/
   days/m01-…m10-….md   the 50 lessons (5 per file, each with front matter)
   projects/projects.md the 8 practice projects
   cheatsheet.yaml      AWS ↔ Azure service map
+  exams/*.md           practice exams (one file per exam)
 assets/                CSS, JavaScript, favicon (copied into site/assets)
 tools/
   build.py             builds site/ from content/
@@ -100,6 +102,25 @@ Quizzes are fenced blocks:
 - Wrong option
 > Explanation shown after answering.
 ```
+````
+
+Practice exams use the same markers, plus `@domain` lines and case studies. Stems that say "(Choose two.)" must have exactly two `*` answers; the build checks this:
+
+````markdown
+@secure
+? A question stem. (Choose two.)
+* Correct option
+* Correct option
+- Wrong option
+- Wrong option
+> Explanation.
+
+:: case Company name
+Case study text in Markdown.
+::
+@data
+? Questions here belong to the case study...
+:: endcase
 ````
 
 Then rebuild and check:

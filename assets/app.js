@@ -240,7 +240,31 @@
     });
   }
 
+  // ---------- practice exam scores (practice index and home page)
+  function wirePractice() {
+    var hist;
+    try { hist = JSON.parse(localStorage.getItem("sa50.exams.v1") || "[]"); } catch (e) { hist = []; }
+    $$("[data-best]").forEach(function (el) {
+      var mine = hist.filter(function (h) { return h.id === el.getAttribute("data-best"); });
+      if (!mine.length) { el.textContent = ""; return; }
+      var best = Math.max.apply(null, mine.map(function (h) { return h.pct; }));
+      el.textContent = "Best " + best + "%, " + mine.length + (mine.length === 1 ? " attempt" : " attempts");
+      el.classList.add("has-best");
+    });
+    var tb = $("[data-hist]");
+    if (!tb || !hist.length) return;
+    $("[data-hist-empty]").hidden = true;
+    $("[data-hist-wrap]").hidden = false;
+    tb.innerHTML = hist.slice().reverse().slice(0, 30).map(function (h) {
+      var d = new Date(h.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+      var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+      return "<tr><td>" + esc(d) + "</td><td>" + esc(h.code) + "</td><td>" + (h.mode === "exam" ? "Exam" : "Practice") + "</td><td>" + esc(h.pct) + "% (" + esc(h.correct) + " of " + esc(h.total) + ")</td></tr>";
+    }).join("");
+  }
+
+
   paintPill();
+  wirePractice();
   if (document.body.classList.contains("home")) { paintHome(); wireFilter(); }
   wireDay(); wireQuizzes(); wireTasks(); wireCopy(); wireMap(); wireBackup();
 })();

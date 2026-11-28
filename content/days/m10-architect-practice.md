@@ -293,6 +293,7 @@ exams: [AZ-305, AZ-104]
 - Read the case study requirements first, then the questions; many questions reuse the same scenario.
 - Watch for "minimise administrative effort", "minimise cost" and "must support X feature": they decide between close options (SQL Database vs MI, Storage Queues vs Service Bus).
 - Microsoft Learn is available during the exam as an open-book resource (check the current exam rules), but searching is slow, so use it only to confirm details.
+- Take the [AZ-305 practice exam](../practice/az-305.html), which includes a case study in the same format.
 
 ## Check yourself
 
@@ -370,9 +371,9 @@ Anything under 4 → revisit that module's day pages and quiz.
 
 ## Your next 30 days
 
-- **Week 1:** if you haven't sat **SAA-C03** yet, do two official practice sets and book it.
-- **Week 2:** AZ-104 hands-on labs (Microsoft Learn sandbox paths); book **AZ-104**.
-- **Weeks 3–4:** AZ-305 learning path + practice assessment; book **AZ-305**.
+- **Week 1:** if you haven't sat **SAA-C03** yet, score 80% or more on the [SAA-C03 practice exam](../practice/saa-c03.html) and the official practice set, then book it.
+- **Week 2:** AZ-104 hands-on labs (Microsoft Learn sandbox paths) and the [AZ-104 practice exam](../practice/az-104.html); book **AZ-104**.
+- **Weeks 3–4:** AZ-305 learning path, Microsoft's practice assessment and the [AZ-305 practice exam](../practice/az-305.html); book **AZ-305**.
 - **Ongoing:** publish your capstone (Project 8) on GitHub with diagrams and ADRs; write one LinkedIn post per completed project; aim for **SAP-C02** after 3–6 months of applying this in real work.
 
 ## Check yourself

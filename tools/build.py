@@ -183,10 +183,11 @@ def video_duration(vid: str) -> str:
 # ---------------------------------------------------------------- layout
 
 NAV = [("index.html", "Route"), ("projects/index.html", "Projects"), ("videos.html", "Videos"),
+       ("practice/index.html", "Practice exams"),
        ("cheatsheet.html", "Service map"), ("exams.html", "Exams")]
 
 
-def page(title: str, body: str, root: str, active: str, desc: str = "", body_class: str = "") -> str:
+def page(title: str, body: str, root: str, active: str, desc: str = "", body_class: str = "", scripts: str = "") -> str:
     nav = "".join(
         f'<a href="{root}{href}"{" aria-current=\"page\"" if href == active else ""}>{label}</a>' for href, label in NAV
     )
@@ -202,7 +203,7 @@ def page(title: str, body: str, root: str, active: str, desc: str = "", body_cla
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{root}assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
-<script defer src="{root}assets/app.js"></script>
+<script defer src="{root}assets/app.js"></script>{scripts}
 </head>
 <body class="{body_class}" data-root="{root}">
 <a class="skip" href="#main">Skip to content</a>
@@ -370,6 +371,16 @@ def build_index(days, projects):
   <p class="filter-empty" data-filter-empty hidden>No day matches that search. Try a service name such as “Front Door” or a topic such as “DR”.</p>
   <div class="modules">{''.join(mods_html)}</div>
 </section>
+<section class="projects-teaser" aria-labelledby="px-h">
+  <h2 id="px-h">Practice exams</h2>
+  <p>Timed mocks for each certification, plus a quick 30-question quiz from the daily lessons.</p>
+  <ol class="proj-list px-mini">
+    <li><a href="practice/saa-c03.html"><span class="p-title">SAA-C03 full-length mock</span><span class="p-meta"><span>65 questions</span><span>130 minutes</span><span data-best="saa-c03"></span></span></a></li>
+    <li><a href="practice/az-104.html"><span class="p-title">AZ-104 practice exam</span><span class="p-meta"><span>40 questions</span><span>100 minutes</span><span data-best="az-104"></span></span></a></li>
+    <li><a href="practice/az-305.html"><span class="p-title">AZ-305 practice exam with a case study</span><span class="p-meta"><span>40 questions</span><span>100 minutes</span><span data-best="az-305"></span></span></a></li>
+    <li><a href="practice/mixed.html"><span class="p-title">Quick quiz from the daily lessons</span><span class="p-meta"><span>30 questions</span><span>45 minutes</span><span data-best="mixed"></span></span></a></li>
+  </ol>
+</section>
 <section class="projects-teaser" aria-labelledby="proj-h">
   <h2 id="proj-h">Practice projects</h2>
   <p>Each project is a portfolio piece you can show in interviews. Start them after the day listed.</p>
@@ -512,6 +523,12 @@ def build_cheatsheet():
     return page("AWS and Azure service map", body, "", "cheatsheet.html")
 
 
+def practice_link(code: str) -> str:
+    if (CONTENT / "exams" / f"{code.lower()}.md").exists():
+        return f'<a class="btn quiet" href="practice/{code.lower()}.html">Take the {esc(code)} practice exam</a> '
+    return ""
+
+
 def build_exams():
     cards = []
     for e in SITE["exams"]:
@@ -523,7 +540,7 @@ def build_exams():
 <h2><span class="code">{esc(e['code'])}</span> {esc(e['name'])}</h2>
 <p class="exam-facts"><span>{esc(e['format'])}</span><span>Suggested timing: {esc(e['when'])}</span></p>
 <ul class="domains">{doms}</ul>
-<p><a href="{e['url']}" target="_blank" rel="noopener">Official exam guide for {esc(e['code'])}</a></p>
+<p class="exam-links">{practice_link(e['code'])}<a href="{e['url']}" target="_blank" rel="noopener">Official exam guide for {esc(e['code'])}</a></p>
 </section>""")
     body = f"""<div class="page-head"><h1>Exams and timing</h1>
 <p class="lede">The 50 days cover the content of all three core exams. Book them as checkpoints: AWS first, then the two Azure exams. The Azure Solutions Architect Expert badge needs both AZ-104 and AZ-305, in either order.</p></div>
@@ -546,6 +563,186 @@ def build_404():
     return page("Page not found", body, "/", "")
 
 
+# ---------------------------------------------------------------- practice exams
+
+EXAM_LINE = re.compile(r"^(@|\? |- |\* |> |:: )")
+
+
+def parse_exam(path: Path) -> dict:
+    """content/exams/*.md: front matter, then @domain lines, '? ' stems, '- '/'* ' options (* = correct),
+    '> ' explanations, and ':: case Title' ... '::' ... ':: endcase' case-study blocks."""
+    (meta, body), = split_front_matter(path.read_text())
+    questions, cases = [], []
+    domain, q, case_idx, case_lines, in_case_text = None, None, None, [], False
+    for n, raw in enumerate(body.splitlines(), 1):
+        line = raw.rstrip()
+        where = f"{path.name}:{n}"
+        if in_case_text:
+            if line.strip() == "::":
+                cases[-1]["html"] = MD.render("\n".join(case_lines))
+                in_case_text, case_lines = False, []
+            else:
+                case_lines.append(line)
+            continue
+        if not line.strip():
+            continue
+        if line.startswith(":: case "):
+            cases.append({"title": line[8:].strip(), "html": ""})
+            case_idx, in_case_text = len(cases) - 1, True
+        elif line.strip() == ":: endcase":
+            case_idx = None
+        elif line.startswith("@"):
+            domain = line[1:].strip()
+            if domain not in meta["domains"]:
+                raise SystemExit(f"{where}: unknown domain {domain!r}")
+        elif line.startswith("? "):
+            if domain is None:
+                raise SystemExit(f"{where}: question before any @domain line")
+            q = {"d": domain, "q": line[2:].strip(), "o": [], "a": [], "w": "", "c": case_idx}
+            questions.append(q)
+        elif line[:2] in ("- ", "* ") and q is not None:
+            if line[:2] == "* ":
+                q["a"].append(len(q["o"]))
+            q["o"].append(line[2:].strip())
+        elif line.startswith("> ") and q is not None:
+            q["w"] = (q["w"] + " " + line[2:].strip()).strip()
+        else:
+            raise SystemExit(f"{where}: can't read this line: {line!r}")
+    for i, q in enumerate(questions, 1):
+        label = f"{path.name} question {i} ({q['q'][:50]}...)"
+        if len(q["o"]) < 3 or not q["a"] or not q["w"]:
+            raise SystemExit(f"{label}: needs 3+ options, a * answer and a > explanation")
+        if len(set(q["o"])) != len(q["o"]):
+            raise SystemExit(f"{label}: duplicate options")
+        m = re.search(r"\(Choose (two|three)\.\)", q["q"])
+        expected = {"two": 2, "three": 3}[m.group(1)] if m else 1
+        if len(q["a"]) != expected:
+            raise SystemExit(f"{label}: has {len(q['a'])} answers but the stem asks for {expected}")
+    meta["questions"], meta["cases"] = questions, cases
+    return meta
+
+
+def load_exams() -> list[dict]:
+    exams = [parse_exam(p) for p in sorted((CONTENT / "exams").glob("*.md"))]
+    return sorted(exams, key=lambda e: e["after_day"])
+
+
+def mixed_quiz(days) -> dict:
+    questions = []
+    for d in days:
+        for block in QUIZ_RE.findall(d["body"]):
+            for q in parse_quiz(block):
+                questions.append({"d": f"m{d['module']['id']}", "q": q["q"], "o": q["options"], "a": [q["answer"]],
+                                  "w": q["why"] + f" (Day {d['day']})", "c": None, "t": d.get("exams", [])})
+    return {"id": "mixed", "code": "Mixed", "title": "Quick quiz from the daily lessons",
+            "summary": "30 random questions from the 150 daily quizzes, with results by module. About 45 minutes.",
+            "minutes": 45, "pass": 70, "after_day": 1, "vendor": "both", "sample": 30,
+            "domains": {f"m{m['id']}": m["name"] for m in SITE["modules"]}, "questions": questions, "cases": []}
+
+
+def exam_json(e: dict) -> str:
+    data = {
+        "id": e["id"], "code": e["code"], "minutes": e["minutes"], "pass": e["pass"], "sample": e.get("sample"),
+        "domains": e["domains"], "cases": e["cases"],
+        "questions": [{"d": q["d"], "q": inline_md(q["q"]), "o": [inline_md(o) for o in q["o"]], "a": q["a"],
+                       "w": inline_md(q["w"]), "c": q["c"], **({"t": q["t"]} if "t" in q else {})} for q in e["questions"]],
+    }
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def exam_facts(e: dict) -> str:
+    n = e.get("sample") or len(e["questions"])
+    multi = sum(1 for q in e["questions"] if len(q["a"]) > 1)
+    facts = [f"{n} questions", f"{e['minutes']} minutes", f"{e['pass']}% to pass"]
+    if multi and not e.get("sample"):
+        facts.append(f"{multi} choose-two questions")
+    if e["cases"]:
+        facts.append(f"{len(e['cases'])} case study")
+    return "".join(f"<li>{esc(f)}</li>" for f in facts)
+
+
+def build_practice(exams: list[dict], mixed: dict):
+    rows = []
+    for e in exams + [mixed]:
+        tag = {"aws": "aws", "azure": "azure"}.get(e["vendor"], "")
+        rows.append(f"""<li class="px {tag}"><a href="{e['id']}.html">
+  <span class="px-code">{esc(e['code'])}</span>
+  <span class="px-title">{esc(e['title'])}</span>
+  <span class="px-sum">{esc(e['summary'])}</span>
+  <span class="px-when">{'Any time' if e['id'] == 'mixed' else f"Best after day {e['after_day']}"}</span>
+  <span class="px-best" data-best="{e['id']}"></span></a></li>""")
+    body = f"""<div class="page-head"><h1>Practice exams</h1>
+<p class="lede">Timed mock exams written in the style of the real ones: scenario questions, choose-two questions and an AZ-305 case study. Every answer comes with an explanation. Take each one in exam mode for a realistic score, or in practice mode to learn as you go.</p></div>
+<ol class="px-list">{''.join(rows)}</ol>
+<section class="px-history" aria-labelledby="hist-h"><h2 id="hist-h">Your attempts</h2>
+<p class="px-empty" data-hist-empty>No attempts yet. Your scores will appear here, saved in this browser.</p>
+<div class="table-wrap" data-hist-wrap hidden><table><thead><tr><th scope="col">Date</th><th scope="col">Exam</th><th scope="col">Mode</th><th scope="col">Score</th></tr></thead><tbody data-hist></tbody></table></div></section>
+<section class="prose px-tips"><h2>How to use them</h2>
+<ul>
+<li>These are original questions, not copies of real exam items. They cover the same domains in the same proportions.</li>
+<li>Scores here are a straight percentage. AWS and Microsoft use scaled scores (720 and 700 out of 1000), so aim for 80% or more before you book.</li>
+<li>Questions and answer options are shuffled on every attempt. If you leave the page, the attempt and its timer pause until you come back.</li>
+</ul></section>"""
+    yield "practice/index.html", page("Practice exams", body, "../", "practice/index.html",
+                                       desc="Timed practice exams for SAA-C03, AZ-104 and AZ-305.")
+    for e in exams + [mixed]:
+        domains = "".join(
+            f"<li><span class=\"dom\">{esc(name)}</span><span class=\"w\">{sum(1 for q in e['questions'] if q['d'] == k)} questions</span></li>"
+            for k, name in e["domains"].items()
+        ) if not e.get("sample") else ""
+        source = ""
+        if e.get("sample"):
+            source = """<label class="source"><span>Draw questions from</span><select data-source>
+<option value="all">All 50 days</option><option value="SAA-C03">Days that cover SAA-C03</option>
+<option value="AZ-104">Days that cover AZ-104</option><option value="AZ-305">Days that cover AZ-305</option></select></label>"""
+        body = f"""<article class="exam-page" data-exam="{e['id']}">
+<header class="page-head"><p class="day-where"><a href="index.html">Practice exams</a></p>
+<h1><span class="day-n">{esc(e['code'])}</span> {esc(e['title'])}</h1>
+<p class="lede">{esc(e['summary'])}</p></header>
+<section data-view="intro" class="exam-intro">
+  <ul class="exam-facts-list">{exam_facts(e)}</ul>
+  <fieldset class="mode"><legend>Choose a mode</legend>
+    <label><input type="radio" name="mode" value="exam" checked><span><strong>Exam mode</strong>Timed, with your score and every explanation at the end.</span></label>
+    <label><input type="radio" name="mode" value="practice"><span><strong>Practice mode</strong>No timer. Check each answer and read why as you go.</span></label>
+  </fieldset>
+  {source}
+  <div class="intro-actions"><button type="button" class="btn primary" data-start>Start {'the quiz' if e.get('sample') else 'the exam'}</button>
+  <button type="button" class="btn quiet" data-resume hidden></button></div>
+  <div data-history class="exam-history"></div>
+  {f'<details class="dom-mix"><summary>Questions per domain</summary><ul class="dom-list">{domains}</ul></details>' if domains else ''}
+</section>
+<section data-view="run" class="exam-run" hidden>
+  <div class="run-bar">
+    <span class="pos" data-pos></span>
+    <span class="timer" data-timer role="timer" aria-live="off"></span>
+    <button type="button" class="chip-btn" data-flag aria-pressed="false">Flag for review</button>
+    <button type="button" class="chip-btn" data-map-toggle aria-expanded="false" aria-controls="qmap">Question map</button>
+  </div>
+  <div class="qmap-wrap" id="qmap" data-map-wrap><div class="qmap" data-map hidden></div></div>
+  <p class="map-summary" data-map-summary></p>
+  <details class="case" data-case hidden><summary></summary><div class="case-body prose"></div></details>
+  <div class="exam-q" data-q></div>
+  <p class="feedback" data-feedback tabindex="-1" hidden></p>
+  <div class="run-nav">
+    <button type="button" class="btn quiet" data-prev>Previous</button>
+    <button type="button" class="btn quiet" data-check hidden>Check answer</button>
+    <button type="button" class="btn primary" data-next>Next question</button>
+  </div>
+  <div class="confirm" data-confirm role="alertdialog" aria-labelledby="confirm-h" hidden>
+    <h2 id="confirm-h">Submit your answers?</h2><p data-confirm-text></p>
+    <div class="intro-actions"><button type="button" class="btn primary" data-submit-now>Submit answers</button>
+    <button type="button" class="btn quiet" data-keep-going>Keep going</button></div>
+  </div>
+  <p class="finish-early"><button type="button" class="linkish" data-finish>Finish and see my score</button></p>
+</section>
+<section data-view="results" class="exam-results" hidden></section>
+</article>
+<script type="application/json" id="exam-data">{exam_json(e)}</script>"""
+        yield f"practice/{e['id']}.html", page(f"{e['code']} practice exam" if e["id"] != "mixed" else e["title"], body, "../",
+                                               "practice/index.html", desc=e["summary"],
+                                               scripts='\n<script defer src="../assets/exam.js"></script>')
+
+
 # ---------------------------------------------------------------- main
 
 def write(rel: str, text: str):
@@ -557,7 +754,8 @@ def write(rel: str, text: str):
 def main():
     days, projects = load_days(), load_projects()
     # Clean generated HTML but keep rendered videos and fonts.
-    for p in list(OUT.glob("*.html")) + list((OUT / "days").glob("*.html")) + list((OUT / "projects").glob("*.html")):
+    for p in (list(OUT.glob("*.html")) + list((OUT / "days").glob("*.html")) + list((OUT / "projects").glob("*.html"))
+              + list((OUT / "practice").glob("*.html"))):
         p.unlink()
     for f in ASSETS_SRC.iterdir():
         if f.is_file():
@@ -567,13 +765,17 @@ def main():
         write(f"days/day-{d['day']:02d}.html", build_day(d, days))
     for rel, text in build_projects(projects):
         write(rel, text)
+    exams = load_exams()
+    for rel, text in build_practice(exams, mixed_quiz(days)):
+        write(rel, text)
     write("videos.html", build_videos(days))
     write("cheatsheet.html", build_cheatsheet())
     write("exams.html", build_exams())
     write("404.html", build_404())
     write("robots.txt", "User-agent: *\nAllow: /\n")
     nq = sum(len(QUIZ_RE.findall(d["body"])) for d in days)
-    print(f"Built {len(days)} days, {len(projects)} projects, {len(VIDEOS)} video definitions, {nq} quizzes into {OUT}")
+    nx = ", ".join(f"{e['code']} ({len(e['questions'])} questions)" for e in exams)
+    print(f"Built {len(days)} days, {len(projects)} projects, {len(VIDEOS)} video definitions, {nq} quizzes, practice exams: {nx}, into {OUT}")
 
 
 if __name__ == "__main__":
