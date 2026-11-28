@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 25: Checkpoint – AWS SAA-C03 readiness | SA in 50 days</title>
+<meta name="description" content="Review days 1–24 against the SAA-C03 domains, take a timed practice set, and decide when to book the exam.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#0096D6" data-day-page="25">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on"></span></div>
+    <p class="day-where"><a href="../index.html#m5">Module 5: Storage</a></p>
+    <h1><span class="day-n">Day 25</span> Checkpoint – AWS SAA-C03 readiness</h1>
+    <p class="lede">Review days 1–24 against the SAA-C03 domains, take a timed practice set, and decide when to book the exam.</p>
+    <div class="facts">
+      <span class="fact">About 3 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>All services so far</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-21.html#video">day 21</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>You’ve now covered most of what SAA-C03 tests except databases and integration (next two modules). A checkpoint now shows your weak spots while there’s still time to fix them.</p>
+<h2 id="how-saa-c03-questions-work">How SAA-C03 questions work</h2>
+<ul>
+<li>Scenario-based, multiple choice (one answer) or multiple response (two or more).</li>
+<li>Keywords decide the answer. Underline them:
+<ul>
+<li>“<strong>least operational overhead</strong>” → managed/serverless service.</li>
+<li>“<strong>most cost-effective</strong>” → cheapest option that still meets every requirement.</li>
+<li>“<strong>highly available</strong>” → multi-AZ. “<strong>fault tolerant</strong>” → no interruption at all.</li>
+<li>“<strong>decouple</strong>” → SQS/SNS/EventBridge.</li>
+<li>“<strong>securely</strong>” → IAM roles, encryption, private connectivity.</li>
+</ul>
+</li>
+<li>Eliminate answers that break a stated requirement first; usually two remain. Then choose the one that does exactly what is asked with the fewest moving parts.</li>
+</ul>
+<h2 id="review-grid">Review grid</h2>
+<p>Score yourself 1–5 for each item and spend tomorrow’s spare time on anything below 4:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Domain (weight)</th>
+<th>Topics so far</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secure (30%)</td>
+<td>IAM evaluation, roles vs users, SCPs, KMS, Secrets Manager, S3 policies, presigned URLs, SG vs NACL, WAF/Shield, GuardDuty</td>
+</tr>
+<tr>
+<td>Resilient (26%)</td>
+<td>Multi-AZ, ASG + ELB, Route 53 failover, S3 replication, EBS snapshots</td>
+</tr>
+<tr>
+<td>High-performing (24%)</td>
+<td>Instance families, ELB types, CloudFront, Global Accelerator, EBS types, EFS/FSx</td>
+</tr>
+<tr>
+<td>Cost-optimized (20%)</td>
+<td>Savings Plans/RIs/Spot, S3 classes and lifecycle, NAT vs endpoints, right-sizing</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="practice">Practice</h2>
+<ol>
+<li>Take the <strong>official SAA-C03 practice question set</strong> on AWS Skill Builder (free) under timed conditions.</li>
+<li>For every wrong answer, write one line: the keyword you missed and the rule you’ll apply next time.</li>
+<li>Re-do the quizzes on days 6, 11, 15, 16 and 21 on this site without looking at notes.</li>
+</ol>
+<h2 id="booking-advice">Booking advice</h2>
+<p>If you score consistently above 75% on practice sets after Module 7 (day 35), book SAA-C03 for the following week. Many experienced engineers pass after 30–40 focused days.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d25" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>A question says “with the least operational overhead”. Which kind of answer usually wins?</legend>
+<label class="opt"><input type="radio" name="d25-q1" value="0"><span>Self-managed software on EC2</span></label>
+<label class="opt"><input type="radio" name="d25-q1" value="1"><span>A managed or serverless service that meets the requirements</span></label>
+<label class="opt"><input type="radio" name="d25-q1" value="2"><span>The cheapest instance type</span></label>
+<label class="opt"><input type="radio" name="d25-q1" value="3"><span>A multi-region deployment</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Operational overhead means patching, scaling and managing servers yourself; managed services remove it.</p>
+</fieldset>
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 2 of 3</span>“Highly available” and “fault tolerant” differ how?</legend>
+<label class="opt"><input type="radio" name="d25-q2" value="0"><span>Highly available tolerates brief disruption with quick recovery; fault tolerant continues with no disruption</span></label>
+<label class="opt"><input type="radio" name="d25-q2" value="1"><span>They mean the same thing</span></label>
+<label class="opt"><input type="radio" name="d25-q2" value="2"><span>Fault tolerant is cheaper</span></label>
+<label class="opt"><input type="radio" name="d25-q2" value="3"><span>Highly available requires multiple regions</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Fault tolerance needs redundancy with no interruption, which usually costs more than high availability.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>An answer meets every requirement but uses five services; another meets them with two managed services. Which should you pick?</legend>
+<label class="opt"><input type="radio" name="d25-q3" value="0"><span>The five-service design, because it is more flexible</span></label>
+<label class="opt"><input type="radio" name="d25-q3" value="1"><span>The simpler design with fewer moving parts</span></label>
+<label class="opt"><input type="radio" name="d25-q3" value="2"><span>Neither</span></label>
+<label class="opt"><input type="radio" name="d25-q3" value="3"><span>Whichever is newer</span></label>
+<p class="why" hidden><strong class="verdict"></strong> When both satisfy the requirements, exam answers favour simplicity and managed services.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://skillbuilder.aws/" target="_blank" rel="noopener">AWS Skill Builder</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-certification/latest/examguides/solutions-architect-associate-03.html" target="_blank" rel="noopener">SAA-C03 exam guide</a></li>
+<li><a href="https://aws.amazon.com/architecture/" target="_blank" rel="noopener">AWS Architecture Center</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 25 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m05-storage.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-24.html"><span>Previous: day 24</span>Data transfer and hybrid storage</a><a class="next" href="day-26.html"><span>Next: day 26</span>Relational databases – RDS, Aurora and Azure SQL</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

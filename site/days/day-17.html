@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 17: Auto scaling and self-healing compute | SA in 50 days</title>
+<meta name="description" content="Auto Scaling groups and VM Scale Sets, scaling policies, health checks and immutable images.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#E0A000" data-day-page="17">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class="on"></span><span class=""></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m4">Module 4: Compute</a></p>
+    <h1><span class="day-n">Day 17</span> Auto scaling and self-healing compute</h1>
+    <p class="lede">Auto Scaling groups and VM Scale Sets, scaling policies, health checks and immutable images.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-104</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>EC2 Auto Scaling</li><li>Launch templates</li><li>ELB health checks</li><li>EC2 Image Builder</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Virtual Machine Scale Sets</li><li>Autoscale</li><li>Application Health extension</li><li>Azure Compute Gallery</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-16.html#video">day 16</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Elasticity is the core economic argument for the cloud: scale out when busy, scale in when quiet, and replace unhealthy instances automatically. Most “highly available and cost-effective” exam answers involve an auto scaling group behind a load balancer across zones.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>AWS EC2 Auto Scaling group (ASG):</strong> launch template + subnets in multiple AZs + min/desired/max + health checks (EC2 and ELB) + scaling policies. Mixed instances policy combines On-Demand and Spot across instance types.</li>
+<li><strong>Azure Virtual Machine Scale Sets:</strong> <strong>Flexible orchestration</strong> (recommended; mixes VM sizes and Spot, spreads across zones and fault domains) vs Uniform. Autoscale rules from Azure Monitor metrics or schedules; the Application Health extension or LB probe feeds automatic instance repair.</li>
+<li><strong>Scaling policies:</strong>
+<ul>
+<li><strong>Target tracking</strong> (keep average CPU at 50%) – the default choice.</li>
+<li><strong>Step/simple</strong> scaling on alarms – for specific thresholds.</li>
+<li><strong>Scheduled</strong> – known peaks (Monday 9 a.m.).</li>
+<li><strong>Predictive</strong> scaling (AWS) / predictive autoscale (Azure) – learns daily and weekly patterns.</li>
+</ul>
+</li>
+<li><strong>Lifecycle hooks / termination notifications</strong> let you drain connections or copy logs before an instance goes away.</li>
+<li><strong>Golden images:</strong> bake with EC2 Image Builder or Azure VM Image Builder, store in AMIs or Azure Compute Gallery; roll out with instance refresh / rolling upgrades.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li><strong>Stateless instances only.</strong> Session state goes to a cache or database, files to object storage or shared file systems. If an instance can’t be killed at any time, it can’t be auto-scaled.</li>
+<li>Set <strong>cooldowns and warm-up</strong> so you don’t flap; scale out fast, scale in slowly.</li>
+<li><strong>Warm pools (AWS)</strong> and standby pools (Azure) pre-initialise instances for apps with slow boot times.</li>
+<li><strong>Exam trap:</strong> “instances are replaced repeatedly right after launch” → the ELB health check grace period is too short for app start-up.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS: create a launch template and an ASG across two AZs with target tracking:<pre><code class="language-bash">aws ec2 create-launch-template --launch-template-name lt-day17 --launch-template-data '{
+  &quot;ImageId&quot;:&quot;&lt;AL2023_AMI&gt;&quot;,&quot;InstanceType&quot;:&quot;t4g.micro&quot;,
+  &quot;UserData&quot;:&quot;'$(printf '#!/bin/bash\ndnf -y install nginx stress-ng\nsystemctl enable --now nginx\n' | base64 -w0)'&quot;}'
+aws autoscaling create-auto-scaling-group --auto-scaling-group-name asg-day17 \
+  --launch-template LaunchTemplateName=lt-day17 --min-size 1 --max-size 4 --desired-capacity 1 \
+  --vpc-zone-identifier &quot;&lt;SUBNET_A&gt;,&lt;SUBNET_B&gt;&quot;
+aws autoscaling put-scaling-policy --auto-scaling-group-name asg-day17 --policy-name cpu50 \
+  --policy-type TargetTrackingScaling \
+  --target-tracking-configuration '{&quot;PredefinedMetricSpecification&quot;:{&quot;PredefinedMetricType&quot;:&quot;ASGAverageCPUUtilization&quot;},&quot;TargetValue&quot;:50}'
+</code></pre>
+Connect with Session Manager, run <code>stress-ng --cpu 2 --timeout 600</code>, and watch the group scale out in the console.</li>
+<li>Azure: create a Flexible scale set with autoscale:<pre><code class="language-bash">az group create -n rg-day17 -l australiaeast
+az vmss create -g rg-day17 -n vmss-day17 --image Ubuntu2404 --orchestration-mode Flexible \
+  --instance-count 1 --vm-sku Standard_B2s --zones 1 2 3 --admin-username azureuser --generate-ssh-keys
+az monitor autoscale create -g rg-day17 --resource vmss-day17 --resource-type Microsoft.Compute/virtualMachineScaleSets \
+  --name as-day17 --min-count 1 --max-count 4 --count 1
+az monitor autoscale rule create -g rg-day17 --autoscale-name as-day17 --condition &quot;Percentage CPU &gt; 60 avg 5m&quot; --scale out 1
+az monitor autoscale rule create -g rg-day17 --autoscale-name as-day17 --condition &quot;Percentage CPU &lt; 25 avg 10m&quot; --scale in 1
+</code></pre>
+</li>
+<li>Cleanup: delete the ASG (<code>--force-delete</code>) and launch template; <code>az group delete -n rg-day17 --yes</code>.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d17" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>Which scaling policy should be your default for a web tier?</legend>
+<label class="opt"><input type="radio" name="d17-q1" value="0"><span>Simple scaling</span></label>
+<label class="opt"><input type="radio" name="d17-q1" value="1"><span>Target tracking on a utilisation or request-count metric</span></label>
+<label class="opt"><input type="radio" name="d17-q1" value="2"><span>Manual scaling</span></label>
+<label class="opt"><input type="radio" name="d17-q1" value="3"><span>Scheduled scaling only</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Target tracking adjusts capacity continuously to hold a metric at a target, like a thermostat.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 2 of 3</span>Users lose their shopping carts whenever the group scales in. What is the right fix?</legend>
+<label class="opt"><input type="radio" name="d17-q2" value="0"><span>Disable scale-in</span></label>
+<label class="opt"><input type="radio" name="d17-q2" value="1"><span>Enable sticky sessions only</span></label>
+<label class="opt"><input type="radio" name="d17-q2" value="2"><span>Store session state externally, for example in ElastiCache or Azure Managed Redis</span></label>
+<label class="opt"><input type="radio" name="d17-q2" value="3"><span>Use bigger instances</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Externalising state makes instances disposable; sticky sessions alone still lose data on scale-in.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>An application takes 8 minutes to initialise, so scale-out is too slow for sudden spikes. What helps on AWS?</legend>
+<label class="opt"><input type="radio" name="d17-q3" value="0"><span>Lower the target utilisation to 5%</span></label>
+<label class="opt"><input type="radio" name="d17-q3" value="1"><span>A warm pool of pre-initialised instances, possibly with predictive scaling</span></label>
+<label class="opt"><input type="radio" name="d17-q3" value="2"><span>Use a Network Load Balancer</span></label>
+<label class="opt"><input type="radio" name="d17-q3" value="3"><span>Increase the cooldown</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Warm pools keep instances stopped or running in a ready state, so they join quickly.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html" target="_blank" rel="noopener">EC2 Auto Scaling</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes" target="_blank" rel="noopener">Virtual Machine Scale Sets orchestration modes</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/autoscale/autoscale-best-practices" target="_blank" rel="noopener">Azure autoscale best practices</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 17 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m04-compute.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-16.html"><span>Previous: day 16</span>Virtual machines and purchasing options</a><a class="next" href="day-18.html"><span>Next: day 18</span>Containers – ECS, EKS, AKS and Container Apps</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

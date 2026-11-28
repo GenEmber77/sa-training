@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 6: AWS IAM in depth | SA in 50 days</title>
+<meta name="description" content="Principals, policies and the evaluation logic that decides every AWS API call.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#7B3FA0" data-day-page="6">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class="on"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m2">Module 2: Identity and security</a></p>
+    <h1><span class="day-n">Day 6</span> AWS IAM in depth</h1>
+    <p class="lede">Principals, policies and the evaluation logic that decides every AWS API call.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>IAM</li><li>STS</li><li>IAM Access Analyzer</li></ul></div>
+  </header>
+  <figure class="video" id="video">
+  <video controls preload="none" playsinline poster="../videos/v02.jpg" src="../videos/v02.mp4"></video>
+  <figcaption><strong>Who can do what</strong> <span class="dur">1:32</span></figcaption>
+  <details class="transcript"><summary>Read the transcript</summary><p>Identity is the new perimeter. This is how both clouds decide whether a call is allowed.</p><p>On AWS, people sign in through IAM Identity Center.</p><p>They get a permission set, which becomes a role in each account they&#x27;re allowed to use.</p><p>On Azure, people sign in with Microsoft Entra ID.</p><p>Access to resources comes from Azure RBAC role assignments, made at the right scope.</p><p>AWS workloads assume an IAM role and receive short-lived credentials automatically.</p><p>On Azure, the same idea is a managed identity that gets tokens for the services it calls.</p><p>CI/CD pipelines use OIDC federation in the same way, so no secret keys are stored anywhere.</p><p>Everything starts denied on both clouds.</p><p>An explicit deny beats any allow. Remember that for every exam question.</p><p>Organisation-wide guardrails cap what anyone can do, even administrators.</p><p>Powerful roles should be activated only when needed, with approval and an audit trail.</p><p>Keep keys and secrets in managed vaults, and rotate them automatically.</p><p>Turn on threat detection everywhere, and filter traffic at the edge before it reaches your app.</p></details>
+</figure>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Identity is the new perimeter. Nearly every SAA-C03 security question comes down to “who is allowed to call which API on which resource, under which conditions”. If you can read a policy and predict the outcome, you will get these questions right quickly.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Principals:</strong> IAM users (long-lived credentials, avoid them), <strong>IAM roles</strong> (assumed for temporary credentials via STS), federated identities, AWS services.</li>
+<li><strong>Policy types:</strong> identity-based (attached to users/groups/roles), <strong>resource-based</strong> (S3 bucket policy, KMS key policy, SQS queue policy, Lambda resource policy), permission boundaries, SCPs/RCPs, session policies.</li>
+<li><strong>Policy grammar:</strong> <code>Effect</code>, <code>Action</code>, <code>Resource</code>, <code>Condition</code> (and <code>Principal</code> in resource policies). Conditions use global keys such as <code>aws:SourceIp</code>, <code>aws:PrincipalOrgID</code>, <code>aws:SecureTransport</code>, <code>aws:RequestedRegion</code>.</li>
+<li><strong>Evaluation logic (single account):</strong> default deny → an explicit <strong>Deny anywhere wins</strong> → otherwise allowed if an identity or resource policy allows it, within any boundary/SCP limits.</li>
+<li><strong>Cross-account access:</strong> the role’s <strong>trust policy</strong> names who can assume it; the caller also needs <code>sts:AssumeRole</code> permission. For S3 you can alternatively use a bucket policy naming the other account.</li>
+<li><strong>Permission boundary:</strong> a managed policy that caps what a role or user can ever get, used to let teams create their own roles safely.</li>
+<li><strong>IAM Access Analyzer:</strong> finds resources shared outside your account or org, validates policies, and generates least-privilege policies from CloudTrail activity.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Prefer <strong>roles everywhere</strong>: EC2 instance profiles, Lambda execution roles, ECS task roles, IAM Roles Anywhere for on-prem servers, OIDC federation for CI/CD. No access keys in code.</li>
+<li><strong>Least privilege is iterative:</strong> start from AWS managed policies in dev, then generate a scoped policy from real usage with Access Analyzer before production.</li>
+<li>Use <code>aws:PrincipalOrgID</code> in resource policies to allow “anyone in my organization” without listing accounts.</li>
+<li><strong>Exam trap:</strong> a bucket policy can grant access to a principal in another account, but that principal’s own account must also allow it in an identity policy. Cross-account = both sides must say yes.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>Create a role that EC2 can assume and that can only read one bucket:<pre><code class="language-bash">cat &gt; trust.json &lt;&lt;'EOF'
+{&quot;Version&quot;:&quot;2012-10-17&quot;,&quot;Statement&quot;:[{&quot;Effect&quot;:&quot;Allow&quot;,&quot;Principal&quot;:{&quot;Service&quot;:&quot;ec2.amazonaws.com&quot;},&quot;Action&quot;:&quot;sts:AssumeRole&quot;}]}
+EOF
+aws iam create-role --role-name day06-reader --assume-role-policy-document file://trust.json
+cat &gt; read-one-bucket.json &lt;&lt;'EOF'
+{&quot;Version&quot;:&quot;2012-10-17&quot;,&quot;Statement&quot;:[
+  {&quot;Effect&quot;:&quot;Allow&quot;,&quot;Action&quot;:[&quot;s3:ListBucket&quot;],&quot;Resource&quot;:&quot;arn:aws:s3:::&lt;BUCKET&gt;&quot;},
+  {&quot;Effect&quot;:&quot;Allow&quot;,&quot;Action&quot;:[&quot;s3:GetObject&quot;],&quot;Resource&quot;:&quot;arn:aws:s3:::&lt;BUCKET&gt;/*&quot;}]}
+EOF
+aws iam put-role-policy --role-name day06-reader --policy-name read-one-bucket --policy-document file://read-one-bucket.json
+</code></pre>
+</li>
+<li>Use the <strong>IAM policy simulator</strong> (console) to test <code>s3:GetObject</code> on your bucket and on another bucket. Explain each result.</li>
+<li>Add a statement that denies any request not using TLS (<code>&quot;Condition&quot;:{&quot;Bool&quot;:{&quot;aws:SecureTransport&quot;:&quot;false&quot;}}</code>) to the bucket policy and re-test.</li>
+<li>Run <strong>Access Analyzer → Policy validation</strong> on your policy and fix any warnings.</li>
+<li>Cleanup: delete the inline policy and role.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d6" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>An identity policy allows s3:* and the bucket policy explicitly denies s3:DeleteObject for that role. Can the role delete objects?</legend>
+<label class="opt"><input type="radio" name="d6-q1" value="0"><span>Yes, identity policies take precedence</span></label>
+<label class="opt"><input type="radio" name="d6-q1" value="1"><span>No, an explicit deny always wins</span></label>
+<label class="opt"><input type="radio" name="d6-q1" value="2"><span>Only with MFA</span></label>
+<label class="opt"><input type="radio" name="d6-q1" value="3"><span>Only from the console</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Explicit deny in any applicable policy overrides every allow.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 2 of 3</span>Which is the most secure way for an application on EC2 to call DynamoDB?</legend>
+<label class="opt"><input type="radio" name="d6-q2" value="0"><span>Access keys in environment variables</span></label>
+<label class="opt"><input type="radio" name="d6-q2" value="1"><span>Access keys in an encrypted config file</span></label>
+<label class="opt"><input type="radio" name="d6-q2" value="2"><span>An IAM role attached through an instance profile</span></label>
+<label class="opt"><input type="radio" name="d6-q2" value="3"><span>The root user’s credentials</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Instance profiles deliver short-lived, automatically rotated credentials through the instance metadata service.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>You want developers to create IAM roles for their Lambda functions without being able to escalate privileges. What do you use?</legend>
+<label class="opt"><input type="radio" name="d6-q3" value="0"><span>An SCP that denies iam:*</span></label>
+<label class="opt"><input type="radio" name="d6-q3" value="1"><span>A permission boundary that every role they create must carry</span></label>
+<label class="opt"><input type="radio" name="d6-q3" value="2"><span>A resource-based policy</span></label>
+<label class="opt"><input type="radio" name="d6-q3" value="3"><span>Disable IAM in the account</span></label>
+<p class="why" hidden><strong class="verdict"></strong> A permission boundary caps the maximum permissions; a condition can force it onto every role they create.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html" target="_blank" rel="noopener">Policy evaluation logic</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" target="_blank" rel="noopener">IAM Access Analyzer</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html" target="_blank" rel="noopener">Permission boundaries</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 6 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m02-identity-security.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-05.html"><span>Previous: day 5</span>Tooling – CLI, CloudShell and your first Infrastructure as Code</a><a class="next" href="day-07.html"><span>Next: day 7</span>Microsoft Entra ID and Azure RBAC</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

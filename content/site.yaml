@@ -1,0 +1,111 @@
+# Site settings and structure. Edit here, then run: python3 tools/build.py
+title: Fifty Days to Solution Architect
+short_title: SA in 50 days
+tagline: AWS and Azure, side by side, one day at a time.
+base_url: http://sa.ortecplus.com
+repo: https://github.com/GenEmber77/sa-training
+
+modules:
+  - id: 1
+    name: Foundations
+    color: "#E03C31"
+    file: m01-foundations.md
+    video: v01
+    blurb: The architect role, global infrastructure, account and subscription structure, Well-Architected and IaC basics.
+  - id: 2
+    name: Identity and security
+    color: "#7B3FA0"
+    file: m02-identity-security.md
+    video: v02
+    blurb: IAM, Entra ID and RBAC, workload identity, keys and secrets, threat detection.
+  - id: 3
+    name: Networking
+    color: "#009B77"
+    file: m03-networking.md
+    video: v03
+    blurb: VPC and VNet design, filtering, peering and transit, hybrid links and DNS, load balancing.
+  - id: 4
+    name: Compute
+    color: "#E0A000"
+    file: m04-compute.md
+    video: v04
+    blurb: VMs and purchasing, auto scaling, containers, serverless and how to choose.
+  - id: 5
+    name: Storage
+    color: "#0096D6"
+    file: m05-storage.md
+    video: v05
+    blurb: Object, block and file storage, securing data, moving data, and an SAA-C03 checkpoint.
+  - id: 6
+    name: Databases
+    color: "#8C5A3C"
+    file: m06-databases.md
+    video: v06
+    blurb: Relational and NoSQL services, caching, analytics, database HA, DR and migration.
+  - id: 7
+    name: Integration
+    color: "#D9578E"
+    file: m07-integration.md
+    video: v07
+    blurb: Queues, topics, events, streams, APIs, workflows and design patterns.
+  - id: 8
+    name: Operations
+    color: "#5F6B7A"
+    file: m08-operations.md
+    video: v08
+    blurb: Observability, IaC at scale, CI/CD, governance and landing zones, FinOps.
+  - id: 9
+    name: Resilience and migration
+    color: "#1F3F8F"
+    file: m09-resilience-migration.md
+    video: v09
+    blurb: Availability math, DR strategies, migration, hybrid and multi-cloud, chaos testing.
+  - id: 10
+    name: Architect practice
+    color: "#6E9E12"
+    file: m10-architect-practice.md
+    video: v10
+    blurb: Design documents, generative AI architectures, two case studies and interview readiness.
+
+exams:
+  - code: SAA-C03
+    name: AWS Certified Solutions Architect – Associate
+    when: Around day 36–40, after Module 7
+    format: 65 questions, 130 minutes, pass mark 720 of 1000
+    url: https://docs.aws.amazon.com/aws-certification/latest/examguides/solutions-architect-associate-03.html
+    domains:
+      - [Design secure architectures, "30%"]
+      - [Design resilient architectures, "26%"]
+      - [Design high-performing architectures, "24%"]
+      - [Design cost-optimized architectures, "20%"]
+  - code: AZ-104
+    name: Microsoft Azure Administrator (required for the Expert badge)
+    when: Week 2 after day 50
+    format: Multiple choice and case studies (sometimes labs), pass mark 700 of 1000
+    url: https://learn.microsoft.com/credentials/certifications/resources/study-guides/az-104
+    domains:
+      - [Manage Azure identities and governance, "20–25%"]
+      - [Implement and manage storage, "15–20%"]
+      - [Deploy and manage Azure compute resources, "20–25%"]
+      - [Implement and manage virtual networking, "15–20%"]
+      - [Monitor and maintain Azure resources, "10–15%"]
+  - code: AZ-305
+    name: Designing Microsoft Azure Infrastructure Solutions (Azure Solutions Architect Expert)
+    when: Weeks 3–4 after day 50
+    format: Case studies and multiple choice, pass mark 700 of 1000
+    url: https://learn.microsoft.com/credentials/certifications/resources/study-guides/az-305
+    domains:
+      - ["Design identity, governance, and monitoring solutions", "25–30%"]
+      - [Design data storage solutions, "20–25%"]
+      - [Design business continuity solutions, "15–20%"]
+      - [Design infrastructure solutions, "30–35%"]
+  - code: SAP-C02
+    name: AWS Certified Solutions Architect – Professional (stretch goal)
+    when: 3–6 months after the associate exam
+    format: 75 questions, 180 minutes, pass mark 750 of 1000
+    url: https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-02/solutions-architect-professional-02.html
+    domains:
+      - [Design solutions for organizational complexity, "26%"]
+      - [Design for new solutions, "29%"]
+      - [Continuous improvement for existing solutions, "25%"]
+      - [Accelerate workload migration and modernization, "20%"]

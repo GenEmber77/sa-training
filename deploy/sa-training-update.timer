@@ -1,0 +1,10 @@
+[Unit]
+Description=Fifty Days to Solution Architect: check GitHub for updates every 2 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

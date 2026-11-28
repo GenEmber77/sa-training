@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 3: Azure hub-and-spoke network with firewall and private endpoints | SA in 50 days</title>
+<meta name="description" content="Build an enterprise-style Azure network with Bicep: hub firewall, Bastion, spokes, private endpoints and private DNS.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html" aria-current="page">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+<article class="project" data-project="p3">
+  <header class="day-head">
+    <p class="day-where"><a href="index.html">Practice projects</a></p>
+    <h1><span class="day-n">Project 3</span> Azure hub-and-spoke network with firewall and private endpoints</h1>
+    <p class="lede">Build an enterprise-style Azure network with Bicep: hub firewall, Bastion, spokes, private endpoints and private DNS.</p>
+    <div class="facts"><span class="fact">Core</span><a class="fact" href="../days/day-15.html">Start after day 15</a><span class="fact">6–8 h</span></div>
+    <div class="chips azure"><span class="chips-label">Azure</span><ul><li>Virtual Network</li><li>Azure Firewall</li><li>Azure Bastion</li><li>Private Endpoint</li><li>Private DNS zones</li><li>Route tables</li><li>VNet flow logs</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="scenario">Scenario</h2>
+<p>A bank’s platform team needs a reusable network foundation: all spoke traffic inspected centrally, no public endpoints on PaaS services, and admins connect without public IPs.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Hub VNet with Azure Firewall (Basic or Standard SKU), Azure Bastion and a subnet reserved for a VPN/ExpressRoute gateway.</li>
+<li>Two spokes (app, data) peered to the hub; spoke-to-spoke and internet egress forced through the firewall with UDRs.</li>
+<li>A storage account and an Azure SQL Database reachable only via private endpoints; private DNS zones linked centrally.</li>
+<li>Everything in Bicep modules with parameters per environment.</li>
+</ul>
+<h2 id="reference-architecture">Reference architecture</h2>
+<p><code>vnet-hub (10.0.0.0/16)</code>: <code>AzureFirewallSubnet</code>, <code>AzureBastionSubnet</code>, <code>GatewaySubnet</code>. <code>vnet-spoke-app (10.1.0.0/16)</code> and <code>vnet-spoke-data (10.2.0.0/16)</code>. Route table on spoke subnets: <code>0.0.0.0/0 → firewall private IP</code>, <code>10.0.0.0/8 → firewall private IP</code>. Firewall policy with network rules (app → data on 1433) and application rules (allow <code>*.ubuntu.com</code>, <code>packages.microsoft.com</code>). Private DNS zones <code>privatelink.blob.core.windows.net</code> and <code>privatelink.database.windows.net</code> linked to all VNets.</p>
+<h2 id="milestones">Milestones</h2>
+<ol>
+<li>Bicep modules: <code>hub.bicep</code>, <code>spoke.bicep</code>, <code>peering.bicep</code>, <code>firewall.bicep</code>, <code>privateEndpoint.bicep</code>. Consider Azure Verified Modules.</li>
+<li>Deploy hub and spokes; verify effective routes on a spoke VM NIC (<code>az network nic show-effective-route-table</code>).</li>
+<li>Deploy a test VM in each spoke (no public IP), connect via Bastion.</li>
+<li>Deploy storage and SQL with <code>publicNetworkAccess: 'Disabled'</code> and private endpoints in the data spoke.</li>
+<li>From the app VM: <code>nslookup &lt;account&gt;.blob.core.windows.net</code> resolves to a 10.2.x.x address; <code>curl</code> to the internet only works for allowed FQDNs.</li>
+<li>Enable VNet flow logs and firewall diagnostic logs to Log Analytics; query denied flows with KQL.</li>
+</ol>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="0"> <span>No public IPs except the firewall and Bastion.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1"> <span>Spoke-to-spoke traffic appears in firewall logs.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2"> <span>Private endpoints resolve to private IPs from both spokes.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="3"> <span><code>what-if</code> shows no changes on a second deployment (idempotent).</span></label></li>
+</ul>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li>Replace manual peering with Azure Virtual Network Manager connectivity configurations.</li>
+<li>Rebuild the same topology with Virtual WAN and compare.</li>
+<li>Add Azure Policy: deny public IPs in spokes; deny storage accounts with public network access.</li>
+</ul>
+<h2 id="cost-and-cleanup">Cost and cleanup</h2>
+<p>Azure Firewall and Bastion bill hourly (the firewall is the expensive part). Deploy, test and delete the resource groups the same day.</p>
+</div>
+  <nav class="pager" aria-label="Previous and next project"><a class="prev" href="p2.html"><span>Previous project</span>Secure, highly available three-tier web app on AWS</a><a class="next" href="p4.html"><span>Next project</span>Serverless, event-driven order pipeline on both clouds</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

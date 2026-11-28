@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 36: Observability – metrics, logs, traces and alerts | SA in 50 days</title>
+<meta name="description" content="CloudWatch, X-Ray and CloudTrail versus Azure Monitor, Log Analytics, Application Insights and the Activity log.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#5F6B7A" data-day-page="36">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class="on"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m8">Module 8: Operations</a></p>
+    <h1><span class="day-n">Day 36</span> Observability – metrics, logs, traces and alerts</h1>
+    <p class="lede">CloudWatch, X-Ray and CloudTrail versus Azure Monitor, Log Analytics, Application Insights and the Activity log.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-104</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>CloudWatch</li><li>CloudWatch Logs Insights</li><li>X-Ray</li><li>Application Signals</li><li>CloudTrail</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure Monitor</li><li>Log Analytics (KQL)</li><li>Application Insights</li><li>Activity log</li><li>Diagnostic settings</li></ul></div>
+  </header>
+  <figure class="video" id="video">
+  <video controls preload="none" playsinline poster="../videos/v08.jpg" src="../videos/v08.mp4"></video>
+  <figcaption><strong>Run it like a product</strong> <span class="dur">1:15</span></figcaption>
+  <details class="transcript"><summary>Read the transcript</summary><p>Operating well is a design decision. This is the loop mature teams run every day.</p><p>Every change flows through one pipeline: build, test, scan, then deploy to staging from code.</p><p>Production gets a small canary first, while alarms on errors and latency watch it.</p><p>If the canary stays healthy, the rollout continues on its own.</p><p>If an alarm fires, the pipeline rolls back by itself. Pipelines sign in with OIDC, never stored keys.</p><p>Metrics, logs and alarms tell you when users are affected.</p><p>Distributed tracing shows which service in a chain is slow.</p><p>The audit trail records who changed what, and when.</p><p>Guardrails stop the few things that must never happen, and report the rest.</p><p>Make every cost visible to an owner, and switch off idle environments at night.</p><p>Right-size before committing, and track a unit cost so growth and efficiency are easy to see.</p></details>
+</figure>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>You can’t operate what you can’t see. AZ-305 opens with “recommend a logging solution, a solution for routing logs, and a monitoring solution”. Operational Excellence is a pillar on both frameworks.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th class="aws">AWS</th>
+<th class="azure">Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metrics</td>
+<td>CloudWatch metrics (namespaces, dimensions), metric math, anomaly detection</td>
+<td>Azure Monitor metrics, metrics explorer</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>CloudWatch Logs (log groups, retention, subscription filters), Logs Insights queries</td>
+<td><strong>Log Analytics workspaces</strong>, KQL queries</td>
+</tr>
+<tr>
+<td>Getting platform logs out of resources</td>
+<td>Service-specific log delivery (VPC Flow Logs, ALB access logs to S3, …)</td>
+<td><strong>Diagnostic settings</strong> per resource → workspace, storage, Event Hubs</td>
+</tr>
+<tr>
+<td>Agent on VMs</td>
+<td>CloudWatch agent (and SSM)</td>
+<td><strong>Azure Monitor Agent</strong> + data collection rules</td>
+</tr>
+<tr>
+<td>Traces / APM</td>
+<td>X-Ray, CloudWatch Application Signals (OpenTelemetry)</td>
+<td><strong>Application Insights</strong> (OpenTelemetry distro)</td>
+</tr>
+<tr>
+<td>Control-plane audit</td>
+<td>CloudTrail (management + data events)</td>
+<td>Activity log (+ Entra sign-in and audit logs)</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>CloudWatch alarms (static, anomaly, composite) → SNS</td>
+<td>Alert rules (metric, log, activity log) → <strong>action groups</strong></td>
+</tr>
+<tr>
+<td>Dashboards</td>
+<td>CloudWatch dashboards, Managed Grafana</td>
+<td>Workbooks, dashboards, Managed Grafana</td>
+</tr>
+<tr>
+<td>Synthetic checks</td>
+<td>CloudWatch Synthetics canaries</td>
+<td>Application Insights availability tests</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Golden signals:</strong> latency, traffic, errors, saturation. Alert on symptoms users feel (error rate, p99 latency) rather than every CPU spike.</li>
+<li><strong>Centralise:</strong> AWS cross-account observability (a monitoring account), org CloudTrail to a log archive account. Azure: a central Log Analytics workspace per region or per environment, diagnostic settings enforced by Azure Policy (<code>DeployIfNotExists</code>).</li>
+<li><strong>Cost:</strong> logs are often the surprise bill. Set retention, filter noisy logs at source, use cheaper log tiers (CloudWatch Logs Infrequent Access; Log Analytics Basic/Auxiliary logs), and archive to object storage.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Define <strong>SLOs</strong> (for example 99.9% of requests under 300 ms over 30 days) and alert on error-budget burn rate, not raw thresholds.</li>
+<li>Use <strong>structured JSON logs</strong> with a correlation ID passed through every service; tracing ties it together.</li>
+<li><strong>Exam trap:</strong> “audit who deleted a resource” → CloudTrail / Activity log. “Collect application performance data and dependencies” → X-Ray/Application Signals / Application Insights.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS: query Lambda logs and create an alarm:<pre><code class="language-bash">aws logs start-query --log-group-name /aws/lambda/day19 --start-time $(date -d '-1 hour' +%s) --end-time $(date +%s) \
+  --query-string 'fields @timestamp, @message | filter @message like /ERROR/ | sort @timestamp desc | limit 20'
+aws cloudwatch put-metric-alarm --alarm-name day36-lambda-errors --namespace AWS/Lambda --metric-name Errors \
+  --dimensions Name=FunctionName,Value=day19 --statistic Sum --period 300 --evaluation-periods 1 \
+  --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --alarm-actions &lt;SNS_TOPIC_ARN&gt;
+</code></pre>
+</li>
+<li>Azure: create a workspace, send a storage account’s logs to it, and query with KQL:<pre><code class="language-bash">az group create -n rg-day36 -l australiaeast
+az monitor log-analytics workspace create -g rg-day36 -n log-day36
+az monitor diagnostic-settings create --name to-law --resource &lt;STORAGE_ACCOUNT_ID&gt;/blobServices/default \
+  --workspace $(az monitor log-analytics workspace show -g rg-day36 -n log-day36 --query id -o tsv) \
+  --logs '[{&quot;category&quot;:&quot;StorageRead&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;StorageWrite&quot;,&quot;enabled&quot;:true}]'
+</code></pre>
+After some blob operations, run in the workspace: <code>StorageBlobLogs | summarize count() by OperationName, bin(TimeGenerated, 5m)</code>.</li>
+<li>Write two SLOs for the app you used on day 4 and the alert you’d set for each.</li>
+<li>Cleanup: delete the alarm and <code>rg-day36</code>.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d36" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>How do you send an Azure resource’s platform logs to a Log Analytics workspace?</legend>
+<label class="opt"><input type="radio" name="d36-q1" value="0"><span>Install the Azure Monitor Agent on the resource</span></label>
+<label class="opt"><input type="radio" name="d36-q1" value="1"><span>Create a diagnostic setting on the resource (enforce it at scale with Azure Policy)</span></label>
+<label class="opt"><input type="radio" name="d36-q1" value="2"><span>Enable the Activity log</span></label>
+<label class="opt"><input type="radio" name="d36-q1" value="3"><span>Use Application Insights</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Diagnostic settings route resource logs and metrics to workspaces, storage or Event Hubs.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>Which AWS service records who called DeleteBucket and when?</legend>
+<label class="opt"><input type="radio" name="d36-q2" value="0"><span>CloudWatch metrics</span></label>
+<label class="opt"><input type="radio" name="d36-q2" value="1"><span>AWS CloudTrail</span></label>
+<label class="opt"><input type="radio" name="d36-q2" value="2"><span>AWS X-Ray</span></label>
+<label class="opt"><input type="radio" name="d36-q2" value="3"><span>VPC Flow Logs</span></label>
+<p class="why" hidden><strong class="verdict"></strong> CloudTrail records API calls, including the identity, time and source IP.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 3 of 3</span>Log costs are growing fast. Which is NOT a good mitigation?</legend>
+<label class="opt"><input type="radio" name="d36-q3" value="0"><span>Set retention periods on log groups/workspaces</span></label>
+<label class="opt"><input type="radio" name="d36-q3" value="1"><span>Use lower-cost log tiers for verbose logs</span></label>
+<label class="opt"><input type="radio" name="d36-q3" value="2"><span>Turn off all logging in production</span></label>
+<label class="opt"><input type="radio" name="d36-q3" value="3"><span>Filter noisy logs at the source</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Reduce and tier logs, but don’t fly blind in production.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html" target="_blank" rel="noopener">Amazon CloudWatch</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/overview" target="_blank" rel="noopener">Azure Monitor overview</a></li>
+<li><a href="https://learn.microsoft.com/kusto/query/kql-quick-reference" target="_blank" rel="noopener">KQL quick reference</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 36 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m08-operations.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-35.html"><span>Previous: day 35</span>Microservices and cloud design patterns</a><a class="next" href="day-37.html"><span>Next: day 37</span>Infrastructure as Code at scale</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 38: CI/CD and deployment strategies | SA in 50 days</title>
+<meta name="description" content="CodePipeline and GitHub Actions to both clouds, and blue/green, canary and rolling deployments on each platform.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#5F6B7A" data-day-page="38">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class="on"></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m8">Module 8: Operations</a></p>
+    <h1><span class="day-n">Day 38</span> CI/CD and deployment strategies</h1>
+    <p class="lede">CodePipeline and GitHub Actions to both clouds, and blue/green, canary and rolling deployments on each platform.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>CodePipeline</li><li>CodeBuild</li><li>CodeDeploy</li><li>ECR</li><li>Lambda aliases</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure DevOps Pipelines</li><li>GitHub Actions</li><li>App Service deployment slots</li><li>Container Apps revisions</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-36.html#video">day 36</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>AZ-305 asks you to “recommend an automated deployment solution for applications”; SAA-C03 asks how to release with minimal downtime. Architects decide the release strategy because it shapes the infrastructure (two environments, traffic shifting, database migrations).</p>
+<h2 id="deployment-strategies">Deployment strategies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>How</th>
+<th class="aws">AWS building blocks</th>
+<th class="azure">Azure building blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rolling</strong></td>
+<td>Replace instances in batches</td>
+<td>ASG instance refresh, ECS rolling update</td>
+<td>VMSS rolling upgrade, AKS rolling update</td>
+</tr>
+<tr>
+<td><strong>Blue/green</strong></td>
+<td>Two full environments, switch traffic</td>
+<td>CodeDeploy blue/green (EC2, ECS), ALB listener switch, Route 53 weights</td>
+<td><strong>App Service deployment slots</strong> (swap), Front Door/Traffic Manager weights</td>
+</tr>
+<tr>
+<td><strong>Canary</strong></td>
+<td>Small % of traffic to the new version, then increase</td>
+<td>Lambda aliases with weighted routing via CodeDeploy, ECS blue/green with canary, API Gateway canary</td>
+<td>Container Apps revision traffic splitting, slot traffic %, AKS with Flagger/Argo Rollouts</td>
+</tr>
+<tr>
+<td><strong>Feature flags</strong></td>
+<td>Deploy dark, release by flag</td>
+<td>AppConfig feature flags</td>
+<td>App Configuration feature manager</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Database changes</strong> must be backward compatible across versions (expand → migrate → contract) or blue/green breaks.</li>
+<li><strong>Pipeline stages:</strong> build → unit test → security scans (SAST, dependency, IaC, container image) → package/sign → deploy to dev → integration tests → approval → staged prod rollout with automatic rollback on alarms.</li>
+<li><strong>Identity:</strong> pipelines use OIDC federation (day 8), never long-lived keys.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Automatic <strong>rollback on alarms</strong> (CodeDeploy alarm rollback, Container Apps revision traffic revert) turns a bad deploy into a non-event.</li>
+<li>Keep environments identical through IaC; differences are parameters.</li>
+<li>Prefer GitHub Actions or Azure DevOps when teams span both clouds; native CodePipeline/CodeBuild is a fine choice for AWS-only shops. (AWS CodeCatalyst no longer accepts new customers.)</li>
+<li><strong>Exam trap:</strong> “zero-downtime release for an App Service app with instant rollback” → deployment slots with swap.</li>
+</ul>
+<h2 id="hands-on-lab-one-workflow-two-clouds">Hands-on lab: one workflow, two clouds</h2>
+<p>Create <code>.github/workflows/deploy.yml</code> in a test repo using the OIDC trust from day 8:</p>
+<pre><code class="language-yaml">name: deploy
+on: { push: { branches: [main] } }
+permissions: { id-token: write, contents: read }
+jobs:
+  aws:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: &quot;arn:aws:iam::&lt;ACCOUNT_ID&gt;:role/gh-deploy&quot;, aws-region: ap-southeast-2 }
+      - run: aws s3 sync ./site s3://&lt;BUCKET&gt; --delete
+  azure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with: { client-id: &quot;&lt;CLIENT_ID&gt;&quot;, tenant-id: &quot;&lt;TENANT_ID&gt;&quot;, subscription-id: &quot;&lt;SUB_ID&gt;&quot; }
+      - run: az storage blob upload-batch -s ./site -d '$web' --account-name &lt;ACCOUNT&gt; --auth-mode login --overwrite
+</code></pre>
+<ol>
+<li>Push a change and watch both jobs deploy your Project 1 static site.</li>
+<li>Add an App Service with a <code>staging</code> slot, deploy to it, then <code>az webapp deployment slot swap -g &lt;RG&gt; -n &lt;APP&gt; --slot staging --target-slot production</code>.</li>
+<li>Cleanup: remove the slot or the app.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d38" data-total="3">
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 1 of 3</span>Which Azure feature provides zero-downtime releases with warm-up and instant rollback for App Service?</legend>
+<label class="opt"><input type="radio" name="d38-q1" value="0"><span>Deployment slots with swap</span></label>
+<label class="opt"><input type="radio" name="d38-q1" value="1"><span>Availability sets</span></label>
+<label class="opt"><input type="radio" name="d38-q1" value="2"><span>Traffic Manager priority routing</span></label>
+<label class="opt"><input type="radio" name="d38-q1" value="3"><span>Azure Backup</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Slots run the new version alongside production; swapping exchanges them after warm-up, and swapping back rolls back.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>You want 10% of Lambda traffic on a new version for 10 minutes, rolling back automatically if errors rise. What do you use?</legend>
+<label class="opt"><input type="radio" name="d38-q2" value="0"><span>Two separate Lambda functions and DNS</span></label>
+<label class="opt"><input type="radio" name="d38-q2" value="1"><span>CodeDeploy with a Lambda alias canary deployment and CloudWatch alarm rollback</span></label>
+<label class="opt"><input type="radio" name="d38-q2" value="2"><span>Provisioned concurrency</span></label>
+<label class="opt"><input type="radio" name="d38-q2" value="3"><span>Step Functions</span></label>
+<p class="why" hidden><strong class="verdict"></strong> CodeDeploy shifts weighted alias traffic and rolls back on alarms.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>Why must database schema changes be backward compatible in blue/green deployments?</legend>
+<label class="opt"><input type="radio" name="d38-q3" value="0"><span>Databases don’t support versioning</span></label>
+<label class="opt"><input type="radio" name="d38-q3" value="1"><span>Both old and new app versions run against the same database during the switch and after a rollback</span></label>
+<label class="opt"><input type="radio" name="d38-q3" value="2"><span>Blue/green needs two databases</span></label>
+<label class="opt"><input type="radio" name="d38-q3" value="3"><span>It is required by CodeDeploy</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Expand-migrate-contract keeps both versions working until the old one is retired.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments.html" target="_blank" rel="noopener">CodeDeploy deployment types</a></li>
+<li><a href="https://learn.microsoft.com/azure/app-service/deploy-staging-slots" target="_blank" rel="noopener">App Service deployment slots</a></li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/deployment-strategies.html" target="_blank" rel="noopener">Deployment strategies (AWS whitepaper)</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 38 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m08-operations.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-37.html"><span>Previous: day 37</span>Infrastructure as Code at scale</a><a class="next" href="day-39.html"><span>Next: day 39</span>Governance, compliance and landing zones</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

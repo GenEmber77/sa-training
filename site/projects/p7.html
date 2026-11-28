@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 7: Multi-region disaster recovery drill | SA in 50 days</title>
+<meta name="description" content="Turn Project 2 or 4 into a warm-standby design across Sydney and Melbourne (or Australia East and Southeast), then fail over and measure RTO and RPO.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html" aria-current="page">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+<article class="project" data-project="p7">
+  <header class="day-head">
+    <p class="day-where"><a href="index.html">Practice projects</a></p>
+    <h1><span class="day-n">Project 7</span> Multi-region disaster recovery drill</h1>
+    <p class="lede">Turn Project 2 or 4 into a warm-standby design across Sydney and Melbourne (or Australia East and Southeast), then fail over and measure RTO and RPO.</p>
+    <div class="facts"><span class="fact">Advanced</span><a class="fact" href="../days/day-42.html">Start after day 42</a><span class="fact">8–10 h</span></div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>Aurora Global Database or DynamoDB global tables</li><li>Route 53 failover or ARC</li><li>AWS Backup</li><li>S3 replication</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure SQL failover groups or Cosmos DB multi-region</li><li>Front Door</li><li>GZRS</li><li>Azure Backup</li><li>Site Recovery</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="scenario">Scenario</h2>
+<p>The business has agreed an RPO of 1 minute and an RTO of 30 minutes for regional failure. Prove it with a real drill.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Primary region and DR region in Australia.</li>
+<li>Data replicated continuously; app tier pre-deployed at minimum size in DR (warm standby).</li>
+<li>Global traffic routing with health checks.</li>
+<li>A written runbook and a measured drill: start time, detection, decision, failover, validation, end time.</li>
+</ul>
+<h2 id="milestones">Milestones</h2>
+<ol>
+<li>Choose your base: Project 2 (AWS 3-tier) or Project 4 (serverless). For Azure, use App Service + Azure SQL or Functions + Cosmos DB.</li>
+<li><strong>Data:</strong> Aurora Global Database (or DynamoDB global tables) / Azure SQL failover group (or Cosmos DB with a second region); S3 CRR / GZRS for files.</li>
+<li><strong>Compute:</strong> deploy the same IaC to the DR region with smaller capacity.</li>
+<li><strong>Routing:</strong> Route 53 failover records with health checks (or ARC routing controls) / Front Door origin group with priority.</li>
+<li><strong>Drill:</strong> generate writes continuously (a script inserting a row per second with a timestamp), then simulate a regional failure (block the primary’s health check or stop the app), fail over, and measure:
+<ul>
+<li>RPO = last timestamp written in primary vs first missing timestamp in DR.</li>
+<li>RTO = time from failure to successful writes in DR.</li>
+</ul>
+</li>
+<li><strong>Fail back</strong> and document what was manual.</li>
+</ol>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="0"> <span>Measured RPO and RTO recorded and compared with targets.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1"> <span>Runbook with roles, steps and commands.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2"> <span>A list of improvements (automation, monitoring, capacity).</span></label></li>
+</ul>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li>Use Aurora Global Database managed switchover (planned) vs failover (unplanned) and compare data loss.</li>
+<li>Run the drill using AWS FIS / Chaos Studio.</li>
+<li>Add AWS Backup Vault Lock / Azure immutable vault for ransomware recovery.</li>
+</ul>
+<h2 id="cost-and-cleanup">Cost and cleanup</h2>
+<p>Global databases and duplicate stacks double some costs while running. Do the drill in one or two sessions and tear down.</p>
+</div>
+  <nav class="pager" aria-label="Previous and next project"><a class="prev" href="p6.html"><span>Previous project</span>Landing zone guardrails, observability and cost controls</a><a class="next" href="p8.html"><span>Next project</span>Capstone – multi-cloud solution architecture design package</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

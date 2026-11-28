@@ -1,0 +1,9 @@
+[Unit]
+Description=Fifty Days to Solution Architect: update the site from GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/sa-training/deploy/update.sh --quiet
+TimeoutStartSec=5min

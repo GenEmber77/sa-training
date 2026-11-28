@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4: Well-Architected frameworks and trade-offs | SA in 50 days</title>
+<meta name="description" content="The AWS six pillars and Azure five pillars, and how to use them to argue for one design over another.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#E03C31" data-day-page="4">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class="on"></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m1">Module 1: Foundations</a></p>
+    <h1><span class="day-n">Day 4</span> Well-Architected frameworks and trade-offs</h1>
+    <p class="lede">The AWS six pillars and Azure five pillars, and how to use them to argue for one design over another.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>AWS Well-Architected Tool</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure Well-Architected Framework</li><li>Azure Advisor</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-01.html#video">day 1</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Both exams are written around their provider’s Well-Architected Framework, and so are real design reviews. The pillars give you a shared vocabulary for trade-offs: “this option improves reliability but raises cost by 40%”.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th class="aws">AWS (6 pillars)</th>
+<th class="azure">Azure (5 pillars)</th>
+<th>The question it asks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operational Excellence</td>
+<td>Operational Excellence</td>
+<td>Can we run, observe and change it safely?</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Security</td>
+<td>Are identity, data and network protected?</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Reliability</td>
+<td>Does it recover from failure and meet its targets?</td>
+</tr>
+<tr>
+<td>Performance Efficiency</td>
+<td>Performance Efficiency</td>
+<td>Does it scale and use resources well?</td>
+</tr>
+<tr>
+<td>Cost Optimization</td>
+<td>Cost Optimization</td>
+<td>Are we paying only for value?</td>
+</tr>
+<tr>
+<td>Sustainability</td>
+<td>(covered across pillars)</td>
+<td>Are we minimising environmental impact?</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Design principles worth memorising:</strong> automate everything, assume failure, scale horizontally, use managed services, make small reversible changes, apply security at every layer, measure before optimising.</li>
+<li><strong>Lenses</strong> add industry or workload depth (Serverless Lens, SaaS Lens, Azure workload guides for AI, SAP, AVD and more).</li>
+<li><strong>Tools:</strong> the AWS Well-Architected Tool runs questionnaires against a workload and tracks risks; Azure has the Well-Architected Review assessment and <strong>Azure Advisor</strong> scores.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<p>Trade-offs are the job. Common tensions:</p>
+<ul>
+<li><strong>Reliability vs cost:</strong> multi-region active/active doubles infrastructure. Ask what an hour of downtime costs the business first.</li>
+<li><strong>Security vs operability:</strong> private endpoints everywhere improve security but complicate DNS and troubleshooting.</li>
+<li><strong>Performance vs cost:</strong> provisioned capacity is predictable; on-demand or serverless is cheaper at low or spiky load.</li>
+<li><strong>Speed vs governance:</strong> strict guardrails slow teams down unless you provide paved roads (templates, golden pipelines).</li>
+</ul>
+<p>Use this sentence pattern in exams and interviews: <em>“Given requirement X, I’d choose A over B because it meets the RTO at lower cost; the trade-off is Y, which we mitigate with Z.”</em></p>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>In the AWS console, open <strong>Well-Architected Tool → Define workload</strong>. Describe an app you know from work (any app), answer the Reliability pillar questions honestly, and note the high-risk items.</li>
+<li>In Azure, open <strong>Advisor</strong>, look at the score and recommendations for your subscription (it will be sparse in a new subscription, which is fine), then open the <a href="https://learn.microsoft.com/assessments/azure-architecture-review/" target="_blank" rel="noopener">Well-Architected Review</a> and run the Reliability section.</li>
+<li>Write a one-page “risk register” with the top 5 risks and a mitigation for each. This becomes a template you will reuse in the capstone.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d4" data-total="3">
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 1 of 3</span>Which pillar exists in the AWS framework but not as a separate pillar in Azure’s?</legend>
+<label class="opt"><input type="radio" name="d4-q1" value="0"><span>Reliability</span></label>
+<label class="opt"><input type="radio" name="d4-q1" value="1"><span>Operational Excellence</span></label>
+<label class="opt"><input type="radio" name="d4-q1" value="2"><span>Sustainability</span></label>
+<label class="opt"><input type="radio" name="d4-q1" value="3"><span>Performance Efficiency</span></label>
+<p class="why" hidden><strong class="verdict"></strong> AWS added Sustainability as a sixth pillar. Azure has five pillars and treats sustainability as guidance across them.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>A startup has spiky, unpredictable traffic and a small budget. Which design principle fits best?</legend>
+<label class="opt"><input type="radio" name="d4-q2" value="0"><span>Buy three-year reserved capacity for peak load</span></label>
+<label class="opt"><input type="radio" name="d4-q2" value="1"><span>Use managed, scale-to-demand services and pay per use</span></label>
+<label class="opt"><input type="radio" name="d4-q2" value="2"><span>Run active/active in three regions</span></label>
+<label class="opt"><input type="radio" name="d4-q2" value="3"><span>Overprovision to avoid throttling</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Pay-per-use and automatic scaling match spiky demand and keep idle cost near zero.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>What is the best way to justify a design choice to stakeholders?</legend>
+<label class="opt"><input type="radio" name="d4-q3" value="0"><span>Say it is the newest service</span></label>
+<label class="opt"><input type="radio" name="d4-q3" value="1"><span>Tie it to a requirement and state the trade-off and mitigation</span></label>
+<label class="opt"><input type="radio" name="d4-q3" value="2"><span>Point out that the exam recommends it</span></label>
+<label class="opt"><input type="radio" name="d4-q3" value="3"><span>Show the pricing page</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Decisions must trace back to requirements. Naming the trade-off builds trust.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener">AWS Well-Architected Framework</a></li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/" target="_blank" rel="noopener">Azure Well-Architected Framework</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/" target="_blank" rel="noopener">Azure Architecture Center</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 4 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m01-foundations.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-03.html"><span>Previous: day 3</span>Resource hierarchy, accounts, subscriptions and tags</a><a class="next" href="day-05.html"><span>Next: day 5</span>Tooling – CLI, CloudShell and your first Infrastructure as Code</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

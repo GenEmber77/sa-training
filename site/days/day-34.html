@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 34: Workflow orchestration and sagas | SA in 50 days</title>
+<meta name="description" content="Step Functions versus Durable Functions and Logic Apps, and how to keep data consistent across services.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#D9578E" data-day-page="34">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class="on"></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m7">Module 7: Integration</a></p>
+    <h1><span class="day-n">Day 34</span> Workflow orchestration and sagas</h1>
+    <p class="lede">Step Functions versus Durable Functions and Logic Apps, and how to keep data consistent across services.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>Step Functions</li><li>EventBridge Scheduler</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Durable Functions</li><li>Logic Apps</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-31.html#video">day 31</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Business processes span many services: take payment, reserve stock, ship, email. Without orchestration you get hidden chains of functions calling functions, and no one can tell where an order is stuck.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th class="aws">AWS Step Functions</th>
+<th class="azure">Azure Durable Functions</th>
+<th class="azure">Azure Logic Apps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Style</td>
+<td>State machine in JSON (Amazon States Language) or visual Workflow Studio</td>
+<td>Code-first orchestrations (C#, JS/TS, Python, Java, PowerShell)</td>
+<td>Low-code designer, 1,000+ connectors</td>
+</tr>
+<tr>
+<td>Types</td>
+<td><strong>Standard</strong> (up to 1 year, exactly-once state transitions, audit history) and <strong>Express</strong> (high volume, up to 5 min, at-least-once)</td>
+<td>Orchestrator, activity, entity functions; patterns: chaining, fan-out/fan-in, async HTTP, monitor, human interaction</td>
+<td>Consumption (multi-tenant) and Standard (single-tenant, VNet)</td>
+</tr>
+<tr>
+<td>Integrations</td>
+<td>200+ AWS services directly (SDK integrations), Map state for parallel items</td>
+<td>Any code; bindings</td>
+<td>SaaS connectors (Office 365, Salesforce, SAP)</td>
+</tr>
+<tr>
+<td>Waiting for humans</td>
+<td>Task token callbacks</td>
+<td><code>waitForExternalEvent</code></td>
+<td>Approval actions</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Saga pattern:</strong> a long transaction split into local transactions, each with a <strong>compensating action</strong> (refund payment, release stock) if a later step fails. <strong>Orchestration</strong> (a central workflow) is easier to reason about; <strong>choreography</strong> (services reacting to events) is more decoupled but harder to trace.</li>
+<li><strong>Idempotency keys</strong> let retries happen safely.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Use <strong>Step Functions Standard</strong> for business processes needing audit history; <strong>Express</strong> for high-volume, short data processing (IoT, streaming transforms).</li>
+<li>Choose <strong>Logic Apps</strong> when the work is mostly integration with SaaS/enterprise systems and the team prefers low-code; <strong>Durable Functions</strong> when developers want workflows in code with unit tests.</li>
+<li><strong>Exam trap:</strong> “coordinate multiple Lambda functions with retries, error handling and a visual workflow, least code” → Step Functions.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS: create a Standard state machine that simulates an order saga with a Choice and a compensation step. In <strong>Workflow Studio</strong>, build: <code>ReserveStock (Pass)</code> → <code>ChargeCard (Pass with Result {&quot;ok&quot;: false})</code> → <code>Choice: $.ok == true ?</code> → success <code>Ship (Pass)</code> / failure <code>ReleaseStock (Pass)</code> → <code>Fail</code>. Export the ASL JSON and save it in your notes repo.</li>
+<li>Run it twice, editing <code>ChargeCard</code>’s result between runs, and look at the visual execution history.</li>
+<li>Azure: create a Logic App (Consumption) with a Recurrence trigger and an HTTP action calling your day-33 API, then a Condition on the status code. Run it and view the run history.</li>
+<li>Cleanup: delete the state machine and Logic App.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d34" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>A payment step fails after stock was reserved. In a saga, what should happen?</legend>
+<label class="opt"><input type="radio" name="d34-q1" value="0"><span>Roll back with a distributed two-phase commit</span></label>
+<label class="opt"><input type="radio" name="d34-q1" value="1"><span>Run compensating actions such as releasing the reserved stock</span></label>
+<label class="opt"><input type="radio" name="d34-q1" value="2"><span>Retry forever</span></label>
+<label class="opt"><input type="radio" name="d34-q1" value="3"><span>Ignore it; eventual consistency will fix it</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Sagas replace distributed transactions with local transactions plus compensations.</p>
+</fieldset>
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 2 of 3</span>Which Step Functions workflow type suits a 6-month insurance claim process that waits for human approval?</legend>
+<label class="opt"><input type="radio" name="d34-q2" value="0"><span>Standard workflow with a task token callback</span></label>
+<label class="opt"><input type="radio" name="d34-q2" value="1"><span>Express workflow</span></label>
+<label class="opt"><input type="radio" name="d34-q2" value="2"><span>A Lambda function with a long timeout</span></label>
+<label class="opt"><input type="radio" name="d34-q2" value="3"><span>EventBridge Scheduler alone</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Standard workflows run up to a year with full history; task tokens pause until a callback.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>A team must integrate Salesforce, SharePoint and SAP with minimal code on Azure. Which service?</legend>
+<label class="opt"><input type="radio" name="d34-q3" value="0"><span>Durable Functions</span></label>
+<label class="opt"><input type="radio" name="d34-q3" value="1"><span>Logic Apps</span></label>
+<label class="opt"><input type="radio" name="d34-q3" value="2"><span>Event Hubs</span></label>
+<label class="opt"><input type="radio" name="d34-q3" value="3"><span>Azure Batch</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Logic Apps provides managed connectors for SaaS and enterprise systems in a low-code designer.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html" target="_blank" rel="noopener">AWS Step Functions</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-functions/durable/durable-functions-overview" target="_blank" rel="noopener">Durable Functions patterns</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/patterns/saga" target="_blank" rel="noopener">Saga pattern</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 34 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m07-integration.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-33.html"><span>Previous: day 33</span>APIs, gateways and customer identity</a><a class="next" href="day-35.html"><span>Next: day 35</span>Microservices and cloud design patterns</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

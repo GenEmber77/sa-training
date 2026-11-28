@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 5: Containerised microservice with CI/CD to ECS Fargate and Azure Container Apps | SA in 50 days</title>
+<meta name="description" content="One container image, two platforms, a GitHub Actions pipeline with OIDC, image scanning and canary releases.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html" aria-current="page">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+<article class="project" data-project="p5">
+  <header class="day-head">
+    <p class="day-where"><a href="index.html">Practice projects</a></p>
+    <h1><span class="day-n">Project 5</span> Containerised microservice with CI/CD to ECS Fargate and Azure Container Apps</h1>
+    <p class="lede">One container image, two platforms, a GitHub Actions pipeline with OIDC, image scanning and canary releases.</p>
+    <div class="facts"><span class="fact">Core</span><a class="fact" href="../days/day-38.html">Start after day 38</a><span class="fact">8–10 h</span></div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>ECR</li><li>ECS on Fargate</li><li>ALB</li><li>CodeDeploy blue/green</li><li>Secrets Manager</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure Container Registry</li><li>Azure Container Apps</li><li>Key Vault</li><li>Managed identity</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="scenario">Scenario</h2>
+<p>A product team wants a paved road: push to <code>main</code>, the service is built once, scanned, and released safely to both clouds with automatic rollback.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>A small HTTP API (any language) with <code>/healthz</code> and <code>/version</code>, packaged as a non-root container.</li>
+<li>Image built once, tagged with the commit SHA, pushed to ECR and ACR, and scanned; the build fails on critical vulnerabilities.</li>
+<li>Deploy to ECS Fargate (behind an ALB) and to Container Apps with 10% canary traffic, then 100%.</li>
+<li>Secrets from Secrets Manager / Key Vault via task role / managed identity. No secrets in the pipeline.</li>
+</ul>
+<h2 id="milestones">Milestones</h2>
+<ol>
+<li>Dockerfile with a multi-stage build and a distroless or slim base image.</li>
+<li>GitHub Actions: build → test → scan (Trivy or the registry scanners) → push to both registries (OIDC login to each).</li>
+<li>AWS: ECS service with CodeDeploy blue/green (<code>CodeDeployDefault.ECSCanary10Percent5Minutes</code>) and alarm-based rollback; or ECS rolling deployment with the deployment circuit breaker.</li>
+<li>Azure: Container Apps in multiple-revision mode; the pipeline creates a new revision, assigns 10% traffic, runs a smoke test, then shifts to 100%:<pre><code class="language-bash">az containerapp ingress traffic set -g &lt;RG&gt; -n &lt;APP&gt; --revision-weight &lt;OLD&gt;=90 &lt;NEW&gt;=10
+</code></pre>
+</li>
+<li>Add a deliberate bug behind an env var and prove the rollback works on both.</li>
+</ol>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="0"> <span>The same image digest runs on both clouds.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1"> <span>A failing smoke test or alarm stops the rollout automatically.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2"> <span>Containers run as non-root with read-only file systems where possible.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="3"> <span>The README explains the release flow with a diagram.</span></label></li>
+</ul>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li>Add EKS or AKS as a third target with Argo Rollouts.</li>
+<li>Sign images (cosign / Notation) and verify signatures at deploy time.</li>
+<li>Add OpenTelemetry tracing to both platforms.</li>
+</ul>
+<h2 id="cost-and-cleanup">Cost and cleanup</h2>
+<p>ALB and Fargate tasks cost a little per hour; Container Apps can scale to zero. Delete services, registries and clusters afterwards.</p>
+</div>
+  <nav class="pager" aria-label="Previous and next project"><a class="prev" href="p4.html"><span>Previous project</span>Serverless, event-driven order pipeline on both clouds</a><a class="next" href="p6.html"><span>Next project</span>Landing zone guardrails, observability and cost controls</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

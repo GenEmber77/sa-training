@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1: The Solution Architect role and your 50-day game plan | SA in 50 days</title>
+<meta name="description" content="What a solution architect actually does, how the AWS and Azure certifications fit together, and how to set up safe study accounts.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#E03C31" data-day-page="1">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class="on"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m1">Module 1: Foundations</a></p>
+    <h1><span class="day-n">Day 1</span> The Solution Architect role and your 50-day game plan</h1>
+    <p class="lede">What a solution architect actually does, how the AWS and Azure certifications fit together, and how to set up safe study accounts.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-104</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>AWS Organizations</li><li>AWS Budgets</li><li>IAM Identity Center</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure subscriptions</li><li>Cost Management budgets</li><li>Microsoft Entra ID</li></ul></div>
+  </header>
+  <figure class="video" id="video">
+  <video controls preload="none" playsinline poster="../videos/v01.jpg" src="../videos/v01.mp4"></video>
+  <figcaption><strong>Two clouds, one map</strong> <span class="dur">1:40</span></figcaption>
+  <details class="transcript"><summary>Read the transcript</summary><p>A short tour of the structure that sits under every design on AWS and Azure.</p><p>At the top, AWS has an Organization and Azure has a Microsoft Entra tenant.</p><p>Organizational units and management groups group your accounts and subscriptions. Guardrails set here flow down.</p><p>The AWS account and the Azure subscription are the real isolation and billing boundaries.</p><p>Azure adds resource groups, and every resource lives in exactly one. On AWS, tags do the grouping.</p><p>Rule of thumb: one account or subscription per workload, per environment.</p><p>Both clouds are split into regions. Pick the one closest to your users that meets data-residency rules.</p><p>Each region has separate zones. Spread across at least two to survive a data-centre failure.</p><p>Azure pairs many regions for geo-replication. On AWS you choose the recovery region yourself.</p><p>Edge locations cache content and answer DNS close to users worldwide.</p><p>Both clouds judge designs against the same core pillars.</p><p>Balancing them is your job. More reliability usually costs more money.</p><p>AWS adds sustainability as a sixth pillar. Azure spreads it across its five.</p><p>Set a budget, tag everything, build from code, and delete what you made. Then you can learn without a surprise bill.</p></details>
+</figure>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>A solution architect turns business requirements into a design that is secure, reliable, fast enough and affordable, then explains the trade-offs to people who don’t care about the technology. With 19 years of engineering behind you, you already make design decisions every week. The gap is usually breadth (knowing every building block on two clouds) and the habit of justifying choices against non-functional requirements.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Functional vs non-functional requirements (NFRs).</strong> Functional = what the system does. NFRs = how well: availability, latency, throughput, RTO/RPO, security, compliance, cost, operability. Architects live in the NFRs.</li>
+<li><strong>The architect’s loop:</strong> clarify requirements → identify constraints → propose 2–3 options → compare trade-offs → recommend one → document the decision (ADR) → validate with a prototype or proof of concept.</li>
+<li><strong>Shared responsibility.</strong> The provider secures the cloud (facilities, hardware, hypervisor). You secure what you put in it (identity, data, network rules, OS patching on IaaS). The line moves toward the provider as you go IaaS → PaaS → SaaS.</li>
+<li><strong>Certification map:</strong>
+<ul>
+<li>AWS Certified Solutions Architect – Associate (<strong>SAA-C03</strong>): 65 questions, 130 minutes, pass mark 720/1000. Domains: secure (30%), resilient (26%), high-performing (24%), cost-optimized (20%).</li>
+<li>Microsoft Certified: Azure Solutions Architect Expert = <strong>AZ-305</strong> (design) plus an active <strong>Azure Administrator Associate (AZ-104)</strong>. You can sit them in either order; the badge appears when you hold both.</li>
+<li>Stretch goal after this plan: AWS Solutions Architect – Professional (<strong>SAP-C02</strong>).</li>
+</ul>
+</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th class="aws">AWS</th>
+<th class="azure">Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top-level container</td>
+<td>AWS Organization (management account)</td>
+<td>Microsoft Entra tenant</td>
+</tr>
+<tr>
+<td>Billing / isolation boundary</td>
+<td>Account</td>
+<td>Subscription</td>
+</tr>
+<tr>
+<td>Grouping of resources</td>
+<td>Tags, Resource Groups (logical)</td>
+<td>Resource group (every resource must be in one)</td>
+</tr>
+<tr>
+<td>Human sign-in</td>
+<td>IAM Identity Center</td>
+<td>Microsoft Entra ID</td>
+</tr>
+<tr>
+<td>Spend guardrail</td>
+<td>AWS Budgets + Cost Anomaly Detection</td>
+<td>Cost Management budgets + anomaly alerts</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<blockquote>
+<p><strong>Study rhythm that works for experienced engineers:</strong> read the concept (30 min) → do the lab (60–90 min) → answer the quiz and write a 5-line “how I’d explain this to a CTO” note (15 min). The note is what makes it stick in interviews.</p>
+</blockquote>
+<p>Plan your exams as checkpoints, not the goal. A realistic path inside these 50 days: book SAA-C03 for around day 36–40 (after the integration module), and AZ-104 + AZ-305 for the weeks after day 50 using the review pages. Booking a date early is the strongest motivator there is.</p>
+<h2 id="hands-on-lab-safe-study-accounts">Hands-on lab: safe study accounts</h2>
+<ol>
+<li><strong>AWS:</strong> create a fresh account for study (don’t use a work account). Turn on MFA for the root user, then never use root again.</li>
+<li>Create a budget alert at a small amount (for example USD 10/month):<pre><code class="language-bash">aws budgets create-budget --account-id &lt;ACCOUNT_ID&gt; \
+  --budget '{&quot;BudgetName&quot;:&quot;study-cap&quot;,&quot;BudgetLimit&quot;:{&quot;Amount&quot;:&quot;10&quot;,&quot;Unit&quot;:&quot;USD&quot;},&quot;TimeUnit&quot;:&quot;MONTHLY&quot;,&quot;BudgetType&quot;:&quot;COST&quot;}' \
+  --notifications-with-subscribers '[{&quot;Notification&quot;:{&quot;NotificationType&quot;:&quot;ACTUAL&quot;,&quot;ComparisonOperator&quot;:&quot;GREATER_THAN&quot;,&quot;Threshold&quot;:80},&quot;Subscribers&quot;:[{&quot;SubscriptionType&quot;:&quot;EMAIL&quot;,&quot;Address&quot;:&quot;you@example.com&quot;}]}]'
+</code></pre>
+</li>
+<li>Enable <strong>IAM Identity Center</strong>, create a user for yourself with the <code>AdministratorAccess</code> permission set, and sign in through the access portal from now on.</li>
+<li><strong>Azure:</strong> create a free account or pay-as-you-go subscription. In <strong>Cost Management → Budgets</strong>, add a monthly budget with an 80% alert.</li>
+<li>Install the CLIs and sign in:<pre><code class="language-bash">aws configure sso          # uses your Identity Center user
+az login
+az account show --output table
+</code></pre>
+</li>
+<li>Set your default regions close to you: <code>ap-southeast-2</code> (Sydney) on AWS and <code>australiaeast</code> on Azure.</li>
+</ol>
+<p><strong>Cleanup habit:</strong> end every lab by deleting what you created. Put each lab in its own resource group (Azure) or tag everything <code>lab=dayNN</code> (AWS) so cleanup is one command.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d1" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>Under the shared responsibility model, who patches the guest operating system on an EC2 instance or Azure VM?</legend>
+<label class="opt"><input type="radio" name="d1-q1" value="0"><span>The cloud provider</span></label>
+<label class="opt"><input type="radio" name="d1-q1" value="1"><span>The customer</span></label>
+<label class="opt"><input type="radio" name="d1-q1" value="2"><span>Both share it equally</span></label>
+<label class="opt"><input type="radio" name="d1-q1" value="3"><span>Nobody, it is patched automatically</span></label>
+<p class="why" hidden><strong class="verdict"></strong> On IaaS the guest OS is yours. Managed services such as RDS or Azure SQL Database move patching to the provider.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 2 of 3</span>What do you need to hold the Microsoft Certified: Azure Solutions Architect Expert badge?</legend>
+<label class="opt"><input type="radio" name="d1-q2" value="0"><span>AZ-305 only</span></label>
+<label class="opt"><input type="radio" name="d1-q2" value="1"><span>AZ-900 and AZ-305</span></label>
+<label class="opt"><input type="radio" name="d1-q2" value="2"><span>AZ-305 and an active Azure Administrator Associate (AZ-104)</span></label>
+<label class="opt"><input type="radio" name="d1-q2" value="3"><span>AZ-204 and AZ-305</span></label>
+<p class="why" hidden><strong class="verdict"></strong> AZ-305 is the design exam; the expert badge also requires the Azure Administrator Associate certification.</p>
+</fieldset>
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 3 of 3</span>Which SAA-C03 domain carries the most weight?</legend>
+<label class="opt"><input type="radio" name="d1-q3" value="0"><span>Design Secure Architectures</span></label>
+<label class="opt"><input type="radio" name="d1-q3" value="1"><span>Design Resilient Architectures</span></label>
+<label class="opt"><input type="radio" name="d1-q3" value="2"><span>Design High-Performing Architectures</span></label>
+<label class="opt"><input type="radio" name="d1-q3" value="3"><span>Design Cost-Optimized Architectures</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Security is 30% of SAA-C03. Expect IAM, encryption and network-isolation questions throughout the exam.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/aws-certification/latest/examguides/solutions-architect-associate-03.html" target="_blank" rel="noopener">SAA-C03 exam guide</a></li>
+<li><a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/az-305" target="_blank" rel="noopener">AZ-305 study guide</a></li>
+<li><a href="https://learn.microsoft.com/credentials/certifications/azure-solutions-architect/" target="_blank" rel="noopener">Azure Solutions Architect Expert certification</a></li>
+<li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener">AWS Budgets</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 1 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m01-foundations.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><span></span><a class="next" href="day-02.html"><span>Next: day 2</span>Global infrastructure – regions, zones and the edge</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

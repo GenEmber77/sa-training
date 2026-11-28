@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 42: Disaster recovery strategies | SA in 50 days</title>
+<meta name="description" content="Backup and restore, pilot light, warm standby and multi-site, with AWS Backup, Elastic Disaster Recovery, Azure Backup and Site Recovery.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#1F3F8F" data-day-page="42">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class="on"></span><span class=""></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m9">Module 9: Resilience and migration</a></p>
+    <h1><span class="day-n">Day 42</span> Disaster recovery strategies</h1>
+    <p class="lede">Backup and restore, pilot light, warm standby and multi-site, with AWS Backup, Elastic Disaster Recovery, Azure Backup and Site Recovery.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      <a class="fact proj" href="../projects/p7.html">Project 7</a>
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>AWS Backup</li><li>Elastic Disaster Recovery</li><li>Aurora Global Database</li><li>Route 53 ARC</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure Backup</li><li>Azure Site Recovery</li><li>Backup vaults</li><li>Geo-replication</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-41.html#video">day 41</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Disaster recovery is a business decision expressed in two numbers, RTO and RPO. Both exams test the four DR strategies, and in practice DR is where unrealistic promises are most common.</p>
+<h2 id="the-four-strategies">The four strategies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>RPO / RTO</th>
+<th>What runs in the DR region</th>
+<th>Relative cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backup and restore</strong></td>
+<td>Hours / hours–days</td>
+<td>Nothing; backups copied cross-region</td>
+<td>$</td>
+</tr>
+<tr>
+<td><strong>Pilot light</strong></td>
+<td>Minutes / tens of minutes–hours</td>
+<td>Core data replicated live (databases); compute defined in IaC but off</td>
+<td>$$</td>
+</tr>
+<tr>
+<td><strong>Warm standby</strong></td>
+<td>Seconds–minutes / minutes</td>
+<td>A scaled-down but working copy of the whole stack</td>
+<td>$$$</td>
+</tr>
+<tr>
+<td><strong>Multi-site active/active</strong></td>
+<td>~0 / ~0</td>
+<td>Full production in both regions serving traffic</td>
+<td>$$$$</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tooling</th>
+<th class="aws">AWS</th>
+<th class="azure">Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Policy-based backup, cross-region and cross-account copies, immutability</td>
+<td>AWS Backup (vault lock, logically air-gapped vaults)</td>
+<td>Azure Backup (Recovery Services / Backup vaults, immutable vaults, soft delete, multi-user authorization)</td>
+</tr>
+<tr>
+<td>Continuous VM/server replication and orchestrated failover</td>
+<td><strong>AWS Elastic Disaster Recovery (DRS)</strong></td>
+<td><strong>Azure Site Recovery (ASR)</strong> with recovery plans</td>
+</tr>
+<tr>
+<td>Database DR</td>
+<td>Aurora Global Database, RDS cross-region replicas, DynamoDB global tables</td>
+<td>Failover groups, geo-replication, Cosmos DB multi-region</td>
+</tr>
+<tr>
+<td>Traffic failover</td>
+<td>Route 53 failover/ARC routing controls, Global Accelerator</td>
+<td>Front Door, Traffic Manager</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li><strong>Ransomware changes DR:</strong> you need backups attackers can’t delete (vault lock / immutable vaults, separate accounts or tenants, MFA on deletion) and a clean-room recovery plan.</li>
+<li><strong>Test it.</strong> Schedule game days; ASR supports test failovers into isolated networks without affecting production; DRS supports drills.</li>
+<li>DR region choice for Australia: Sydney ↔ Melbourne on AWS (<code>ap-southeast-2</code> ↔ <code>ap-southeast-4</code>), Australia East ↔ Australia Southeast on Azure keep data onshore.</li>
+<li><strong>Exam trap:</strong> “lowest cost DR with RTO of 24 hours” → backup and restore. “RTO of minutes with a scaled-down copy running” → warm standby.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS Backup plan with a cross-region copy:<pre><code class="language-bash">aws backup create-backup-vault --backup-vault-name vault-syd
+aws backup create-backup-vault --backup-vault-name vault-mel --region ap-southeast-4
+cat &gt; plan.json &lt;&lt;'EOF'
+{&quot;BackupPlanName&quot;:&quot;daily-with-dr&quot;,&quot;Rules&quot;:[{&quot;RuleName&quot;:&quot;daily&quot;,&quot;TargetBackupVaultName&quot;:&quot;vault-syd&quot;,
+  &quot;ScheduleExpression&quot;:&quot;cron(0 15 * * ? *)&quot;,&quot;Lifecycle&quot;:{&quot;DeleteAfterDays&quot;:35},
+  &quot;CopyActions&quot;:[{&quot;DestinationBackupVaultArn&quot;:&quot;arn:aws:backup:ap-southeast-4:&lt;ACCOUNT_ID&gt;:backup-vault:vault-mel&quot;,&quot;Lifecycle&quot;:{&quot;DeleteAfterDays&quot;:35}}]}]}
+EOF
+aws backup create-backup-plan --backup-plan file://plan.json
+</code></pre>
+Assign resources by tag (<code>backup=daily</code>) with <code>aws backup create-backup-selection</code>.</li>
+<li>Azure: enable backup for a VM into a Recovery Services vault:<pre><code class="language-bash">az group create -n rg-day42 -l australiaeast
+az backup vault create -g rg-day42 -n rsv-day42 -l australiaeast
+az vm create -g rg-day42 -n vm-day42 --image Ubuntu2404 --size Standard_B1s --admin-username azureuser --generate-ssh-keys --public-ip-address &quot;&quot;
+az backup protection enable-for-vm -g rg-day42 --vault-name rsv-day42 --vm vm-day42 --policy-name DefaultPolicy
+az backup protection backup-now -g rg-day42 --vault-name rsv-day42 --container-name vm-day42 --item-name vm-day42 --backup-management-type AzureIaasVM
+</code></pre>
+</li>
+<li>Write a one-page DR runbook for Project 2’s three-tier app: trigger criteria, who decides, steps, DNS change, validation, fail-back.</li>
+<li>Cleanup: stop protection and delete backup data (<code>az backup protection disable ... --delete-backup-data true</code>), delete the vaults and resource group, delete the AWS backup plan and vaults.</li>
+</ol>
+<p><strong>Project:</strong> <a href="../projects/p7.html">Project 7 – Multi-region DR drill</a>.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d42" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>Which DR strategy keeps databases replicated in the DR region but leaves application servers off until a disaster?</legend>
+<label class="opt"><input type="radio" name="d42-q1" value="0"><span>Backup and restore</span></label>
+<label class="opt"><input type="radio" name="d42-q1" value="1"><span>Pilot light</span></label>
+<label class="opt"><input type="radio" name="d42-q1" value="2"><span>Warm standby</span></label>
+<label class="opt"><input type="radio" name="d42-q1" value="3"><span>Multi-site active/active</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Pilot light keeps the critical core (data) live and starts the rest when needed.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>A company needs to replicate on-premises VMware servers to Azure and fail over with an orchestrated plan. Which service?</legend>
+<label class="opt"><input type="radio" name="d42-q2" value="0"><span>Azure Backup</span></label>
+<label class="opt"><input type="radio" name="d42-q2" value="1"><span>Azure Site Recovery</span></label>
+<label class="opt"><input type="radio" name="d42-q2" value="2"><span>Azure Migrate only</span></label>
+<label class="opt"><input type="radio" name="d42-q2" value="3"><span>Azure Arc</span></label>
+<p class="why" hidden><strong class="verdict"></strong> ASR replicates machines continuously and runs recovery plans with test failover.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>Backups must be protected from deletion by a compromised administrator account. What do you use?</legend>
+<label class="opt"><input type="radio" name="d42-q3" value="0"><span>Larger retention periods</span></label>
+<label class="opt"><input type="radio" name="d42-q3" value="1"><span>Immutable/locked vaults (AWS Backup Vault Lock, Azure immutable vaults) with separate accounts and MFA-protected operations</span></label>
+<label class="opt"><input type="radio" name="d42-q3" value="2"><span>Daily snapshots in the same account</span></label>
+<label class="opt"><input type="radio" name="d42-q3" value="3"><span>Encryption at rest only</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Immutability plus separation of duties keeps backups safe from attackers who gain admin rights.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener">Disaster recovery options in the cloud (AWS)</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-overview" target="_blank" rel="noopener">Azure Site Recovery</a></li>
+<li><a href="https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html" target="_blank" rel="noopener">AWS Elastic Disaster Recovery</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 42 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m09-resilience-migration.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-41.html"><span>Previous: day 41</span>Designing for high availability</a><a class="next" href="day-43.html"><span>Next: day 43</span>Migration strategy and tooling</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 2: Secure, highly available three-tier web app on AWS | SA in 50 days</title>
+<meta name="description" content="A classic VPC, ALB, Auto Scaling and Multi-AZ RDS design built with IaC, the backbone of SAA-C03.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html" aria-current="page">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+<article class="project" data-project="p2">
+  <header class="day-head">
+    <p class="day-where"><a href="index.html">Practice projects</a></p>
+    <h1><span class="day-n">Project 2</span> Secure, highly available three-tier web app on AWS</h1>
+    <p class="lede">A classic VPC, ALB, Auto Scaling and Multi-AZ RDS design built with IaC, the backbone of SAA-C03.</p>
+    <div class="facts"><span class="fact">Core</span><a class="fact" href="../days/day-17.html">Start after day 17</a><span class="fact">8–10 h</span></div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>VPC</li><li>ALB</li><li>EC2 Auto Scaling</li><li>RDS Multi-AZ</li><li>Secrets Manager</li><li>Systems Manager</li><li>CloudWatch</li><li>AWS WAF</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="scenario">Scenario</h2>
+<p>An internal HR application must move from a single on-prem server to AWS with high availability, no public SSH, and encrypted data, without rewriting the app.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Survive the loss of one AZ with no manual action.</li>
+<li>Only the load balancer is internet-facing; app and database in private subnets.</li>
+<li>No SSH keys or bastion hosts: admin access through Session Manager.</li>
+<li>Database credentials in Secrets Manager, rotated automatically.</li>
+<li>Scale out when average CPU &gt; 50%; minimum 2 instances.</li>
+</ul>
+<h2 id="reference-architecture">Reference architecture</h2>
+<p>VPC across 2–3 AZs: public subnets (ALB, NAT gateways), private app subnets (ASG of EC2 instances with an instance profile), private data subnets (RDS PostgreSQL Multi-AZ). Security groups chain ALB → app → DB. VPC endpoints for SSM, Secrets Manager, CloudWatch Logs and S3. AWS WAF on the ALB. CloudWatch alarms and a dashboard.</p>
+<h2 id="milestones">Milestones</h2>
+<ol>
+<li>IaC: choose CDK (TypeScript or Python) or Terraform. Create the VPC with <code>maxAzs: 2</code> and one NAT gateway per AZ.</li>
+<li>RDS PostgreSQL Multi-AZ with <code>manageMasterUserPassword</code> (Secrets Manager-managed credentials), encrypted with a KMS CMK, deletion protection on in “prod”.</li>
+<li>Launch template with user data that installs a sample app (for example a small Flask or Node app that reads the secret and queries the DB), instance profile with least-privilege access to that secret.</li>
+<li>ALB with HTTPS listener (ACM certificate), HTTP → HTTPS redirect, health check on <code>/healthz</code>.</li>
+<li>ASG with target tracking at 50% CPU, min 2, max 6, across private subnets.</li>
+<li>Observability: ALB 5xx alarm, target response time alarm, RDS CPU and free storage alarms; a dashboard.</li>
+<li>Resilience test: stop all instances in one AZ (or use FIS on day 45) and watch recovery. Trigger an RDS failover with <code>aws rds reboot-db-instance --force-failover</code> and time it.</li>
+</ol>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-task="0"> <span>No security group allows 0.0.0.0/0 except the ALB on 443/80.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1"> <span><code>aws ssm start-session</code> works; port 22 is closed everywhere.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2"> <span>RDS failover completes and the app recovers without config changes.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="3"> <span><code>cdk destroy</code> / <code>terraform destroy</code> removes everything.</span></label></li>
+</ul>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li>Replace EC2 with ECS on Fargate.</li>
+<li>Add ElastiCache (Valkey) for sessions.</li>
+<li>Add CloudFront in front of the ALB with the ALB locked to CloudFront.</li>
+</ul>
+<h2 id="cost-and-cleanup">Cost and cleanup</h2>
+<p>The NAT gateways, ALB and Multi-AZ RDS cost a few dollars per day. Build, test and destroy in one sitting, or use one NAT gateway and a single-AZ DB while developing.</p>
+</div>
+  <nav class="pager" aria-label="Previous and next project"><a class="prev" href="p1.html"><span>Previous project</span>Static website on both clouds with CDN, HTTPS and IaC</a><a class="next" href="p3.html"><span>Next project</span>Azure hub-and-spoke network with firewall and private endpoints</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

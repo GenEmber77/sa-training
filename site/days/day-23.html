@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 23: Securing and sharing storage | SA in 50 days</title>
+<meta name="description" content="Bucket policies, Block Public Access and presigned URLs versus SAS tokens, storage firewalls and private endpoints.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#0096D6" data-day-page="23">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class="on"></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m5">Module 5: Storage</a></p>
+    <h1><span class="day-n">Day 23</span> Securing and sharing storage</h1>
+    <p class="lede">Bucket policies, Block Public Access and presigned URLs versus SAS tokens, storage firewalls and private endpoints.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-104</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>S3 Block Public Access</li><li>Bucket policies</li><li>Presigned URLs</li><li>Access Points</li><li>SSE-KMS</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>SAS tokens</li><li>Storage firewall</li><li>Private endpoints</li><li>Entra ID data roles</li><li>Customer-managed keys</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-21.html#video">day 21</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Public buckets are the classic cloud breach headline. Architects design storage access so the safe path is the easy path: private by default, short-lived links for sharing, identity-based access for apps.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th class="aws">AWS S3</th>
+<th class="azure">Azure Storage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account-wide “no public access”</td>
+<td>S3 Block Public Access (on by default for new buckets), Object Ownership “bucket owner enforced” (ACLs off)</td>
+<td><code>allowBlobPublicAccess=false</code> (default for new accounts)</td>
+</tr>
+<tr>
+<td>Identity-based access for apps</td>
+<td>IAM roles + bucket policy</td>
+<td>Entra ID + data roles (Storage Blob Data Reader/Contributor)</td>
+</tr>
+<tr>
+<td>Time-limited link</td>
+<td>Presigned URL (signed with the caller’s credentials)</td>
+<td>SAS token: <strong>user delegation SAS</strong> (signed with Entra credentials, preferred), service SAS, account SAS</td>
+</tr>
+<tr>
+<td>Network restriction</td>
+<td>Bucket policy <code>aws:SourceVpce</code> / <code>aws:SourceVpc</code>, VPC endpoints</td>
+<td>Storage firewall (selected networks), private endpoints, disable public network access</td>
+</tr>
+<tr>
+<td>Encryption at rest</td>
+<td>SSE-S3 (default), SSE-KMS, DSSE-KMS, SSE-C</td>
+<td>Microsoft-managed keys (default), customer-managed keys in Key Vault, infrastructure double encryption</td>
+</tr>
+<tr>
+<td>Shared datasets for many teams</td>
+<td>S3 Access Points / Access Grants</td>
+<td>Separate containers + RBAC at container scope</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Shared Key (account key) access</strong> in Azure is effectively root for the account. Disable it (<code>allowSharedKeyAccess=false</code>) where apps can use Entra ID.</li>
+<li><strong>CORS</strong> settings are needed when browsers upload directly to S3 or Blob with signed URLs.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li><strong>Direct-to-storage uploads:</strong> browser asks your API for a presigned URL or user delegation SAS → uploads directly to storage → storage event triggers processing. Your servers never carry the bytes.</li>
+<li>Use <strong>SSE-KMS with S3 Bucket Keys</strong> to cut KMS request costs on busy buckets.</li>
+<li><strong>Exam trap:</strong> “give a partner temporary download access to one file” → presigned URL / SAS with short expiry, not a public bucket and not an IAM user.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS: generate a presigned URL that expires in 5 minutes:<pre><code class="language-bash">aws s3 presign s3://&lt;BUCKET&gt;/logs/a.txt --expires-in 300
+</code></pre>
+Open it in a browser, wait 5 minutes and try again.</li>
+<li>Add a bucket policy that denies any request not through your VPC endpoint (do this on a test bucket only; you can lock yourself out):<pre><code class="language-json">{&quot;Version&quot;:&quot;2012-10-17&quot;,&quot;Statement&quot;:[{&quot;Sid&quot;:&quot;OnlyViaVpce&quot;,&quot;Effect&quot;:&quot;Deny&quot;,&quot;Principal&quot;:&quot;*&quot;,&quot;Action&quot;:&quot;s3:*&quot;,
+  &quot;Resource&quot;:[&quot;arn:aws:s3:::&lt;BUCKET&gt;&quot;,&quot;arn:aws:s3:::&lt;BUCKET&gt;/*&quot;],
+  &quot;Condition&quot;:{&quot;StringNotEquals&quot;:{&quot;aws:SourceVpce&quot;:&quot;&lt;VPCE_ID&gt;&quot;}}}]}
+</code></pre>
+</li>
+<li>Azure: create a user delegation SAS for one blob:<pre><code class="language-bash">az storage blob generate-sas --account-name &lt;ACCOUNT&gt; -c data -n report.csv --permissions r \
+  --expiry $(date -u -d &quot;+15 minutes&quot; '+%Y-%m-%dT%H:%MZ') --auth-mode login --as-user --full-uri
+</code></pre>
+</li>
+<li>Turn off shared key access and public network access on a test account, and observe which portal views stop working.</li>
+<li>Cleanup: remove the test policy and delete lab resources.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d23" data-total="3">
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 1 of 3</span>Which Azure SAS type is recommended because it is signed with Entra ID credentials rather than the account key?</legend>
+<label class="opt"><input type="radio" name="d23-q1" value="0"><span>Account SAS</span></label>
+<label class="opt"><input type="radio" name="d23-q1" value="1"><span>Service SAS</span></label>
+<label class="opt"><input type="radio" name="d23-q1" value="2"><span>User delegation SAS</span></label>
+<label class="opt"><input type="radio" name="d23-q1" value="3"><span>Stored access policy</span></label>
+<p class="why" hidden><strong class="verdict"></strong> User delegation SAS avoids distributing or depending on account keys and can be revoked by revoking the delegation key.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>A mobile app must upload large videos to S3 without passing them through the backend. What do you design?</legend>
+<label class="opt"><input type="radio" name="d23-q2" value="0"><span>Make the bucket public-write</span></label>
+<label class="opt"><input type="radio" name="d23-q2" value="1"><span>The backend issues a short-lived presigned URL (or presigned POST) and the app uploads directly</span></label>
+<label class="opt"><input type="radio" name="d23-q2" value="2"><span>Embed IAM user keys in the app</span></label>
+<label class="opt"><input type="radio" name="d23-q2" value="3"><span>Use S3 Transfer Acceleration only</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Presigned requests grant narrowly scoped, time-limited permission for that upload.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>How do you ensure an S3 bucket can only be accessed from inside a specific VPC?</legend>
+<label class="opt"><input type="radio" name="d23-q3" value="0"><span>A security group on the bucket</span></label>
+<label class="opt"><input type="radio" name="d23-q3" value="1"><span>A bucket policy that denies requests unless aws:SourceVpce or aws:SourceVpc matches, used with a VPC endpoint</span></label>
+<label class="opt"><input type="radio" name="d23-q3" value="2"><span>A NACL</span></label>
+<label class="opt"><input type="radio" name="d23-q3" value="3"><span>Enable Block Public Access</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Bucket policies can require the request to arrive through a particular VPC endpoint.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" target="_blank" rel="noopener">S3 Block Public Access</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-sas-overview" target="_blank" rel="noopener">Grant limited access with SAS</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/security-recommendations" target="_blank" rel="noopener">Azure Storage security recommendations</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 23 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m05-storage.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-22.html"><span>Previous: day 22</span>Block and file storage</a><a class="next" href="day-24.html"><span>Next: day 24</span>Data transfer and hybrid storage</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

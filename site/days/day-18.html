@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 18: Containers – ECS, EKS, AKS and Container Apps | SA in 50 days</title>
+<meta name="description" content="Choosing between managed orchestrators, serverless containers and Kubernetes on both clouds.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#E0A000" data-day-page="18">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class="on"></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m4">Module 4: Compute</a></p>
+    <h1><span class="day-n">Day 18</span> Containers – ECS, EKS, AKS and Container Apps</h1>
+    <p class="lede">Choosing between managed orchestrators, serverless containers and Kubernetes on both clouds.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>ECS</li><li>Fargate</li><li>EKS</li><li>EKS Auto Mode</li><li>ECR</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>AKS</li><li>AKS Automatic</li><li>Azure Container Apps</li><li>Container Instances</li><li>ACR</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-16.html#video">day 16</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Most new application platforms are container-based. The architect’s decision isn’t “containers or not” but “how much orchestration do we want to own”.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Level of control</th>
+<th class="aws">AWS</th>
+<th class="azure">Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run one container, no orchestration</td>
+<td>ECS task on Fargate (run-task)</td>
+<td>Azure Container Instances</td>
+</tr>
+<tr>
+<td>Opinionated serverless container platform</td>
+<td>ECS on Fargate (services, ALB integration)</td>
+<td><strong>Azure Container Apps</strong> (KEDA scaling, Dapr, revisions, scale to zero)</td>
+</tr>
+<tr>
+<td>Managed Kubernetes, you manage nodes</td>
+<td>EKS with managed node groups / Karpenter</td>
+<td>AKS with node pools</td>
+</tr>
+<tr>
+<td>Managed Kubernetes, provider manages nodes</td>
+<td><strong>EKS Auto Mode</strong></td>
+<td><strong>AKS Automatic</strong></td>
+</tr>
+<tr>
+<td>Image registry</td>
+<td>ECR (scanning, replication)</td>
+<td>ACR (geo-replication, tasks)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Fargate</strong> removes servers from ECS/EKS: you size tasks (vCPU/memory) and pay per second.</li>
+<li><strong>ECS concepts:</strong> task definition (containers, CPU/memory, task role), service (desired count, ALB target group, deployments), cluster (Fargate and/or EC2 capacity providers).</li>
+<li><strong>Container Apps concepts:</strong> environment (shared VNet and logs), app, revision (immutable version, traffic splitting), KEDA scale rules (HTTP, queue length, cron…).</li>
+<li>Note: <strong>AWS App Runner</strong> stopped accepting new customers in 2026 (maintenance). For new simple web containers on AWS, use ECS on Fargate behind an ALB, or Lambda.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Default to the <strong>least operational overhead that meets the requirements</strong>: Container Apps or ECS/Fargate for most web APIs and workers; Kubernetes when you need its ecosystem (operators, service mesh, portability across clouds, a platform team).</li>
+<li>Kubernetes is an organisational commitment: upgrades every few months, add-ons, policy, cost management. Count the people, not just the pods.</li>
+<li>Container security: scan images in the registry, sign them, run as non-root, use workload identities (ECS task roles, EKS Pod Identity, AKS Workload Identity), private registries with private endpoints.</li>
+<li><strong>Exam trap:</strong> “run containers without managing servers or clusters” → Fargate (AWS) or Container Apps/Container Instances (Azure), not EKS/AKS with node groups.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>Azure Container Apps (fastest path to a public HTTPS endpoint):<pre><code class="language-bash">az extension add --name containerapp --upgrade
+az group create -n rg-day18 -l australiaeast
+az containerapp up -g rg-day18 -n ca-hello --image mcr.microsoft.com/k8se/quickstart:latest \
+  --ingress external --target-port 80 --location australiaeast
+az containerapp show -g rg-day18 -n ca-hello --query properties.configuration.ingress.fqdn -o tsv
+</code></pre>
+Then add a scale rule: <code>az containerapp update -g rg-day18 -n ca-hello --min-replicas 0 --max-replicas 5 --scale-rule-name http --scale-rule-type http --scale-rule-http-concurrency 20</code>.</li>
+<li>AWS ECS on Fargate: in the console, <strong>ECS → Clusters → Create</strong> (Fargate), then a task definition with <code>public.ecr.aws/nginx/nginx:latest</code>, port 80, 0.25 vCPU/0.5 GB, and a service with an ALB. Browse the ALB DNS name.</li>
+<li>Compare: time to first endpoint, number of resources created, and how you’d add a second revision with 10% traffic on each platform.</li>
+<li>Cleanup: delete the ECS service, cluster and ALB; <code>az group delete -n rg-day18 --yes</code>.</li>
+</ol>
+<p><strong>Project:</strong> <a href="../projects/p5.html">Project 5 – Containers with CI/CD</a> builds on this.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d18" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>A team wants to run HTTP microservices on Azure that scale to zero, support traffic splitting between versions, and need no cluster management. Which service?</legend>
+<label class="opt"><input type="radio" name="d18-q1" value="0"><span>AKS Standard</span></label>
+<label class="opt"><input type="radio" name="d18-q1" value="1"><span>Azure Container Apps</span></label>
+<label class="opt"><input type="radio" name="d18-q1" value="2"><span>Azure Batch</span></label>
+<label class="opt"><input type="radio" name="d18-q1" value="3"><span>Virtual Machine Scale Sets</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Container Apps provides revisions, traffic splitting and KEDA-based scale-to-zero without cluster operations.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 2 of 3</span>On ECS, how should a container get permission to read from an S3 bucket?</legend>
+<label class="opt"><input type="radio" name="d18-q2" value="0"><span>Put access keys in the image</span></label>
+<label class="opt"><input type="radio" name="d18-q2" value="1"><span>Use the EC2 instance role for all tasks</span></label>
+<label class="opt"><input type="radio" name="d18-q2" value="2"><span>Give the task definition a task IAM role</span></label>
+<label class="opt"><input type="radio" name="d18-q2" value="3"><span>Use a public bucket</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Task roles give each task its own least-privilege credentials.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>When is managed Kubernetes (EKS/AKS) the better choice than ECS or Container Apps?</legend>
+<label class="opt"><input type="radio" name="d18-q3" value="0"><span>Whenever you run more than one container</span></label>
+<label class="opt"><input type="radio" name="d18-q3" value="1"><span>When you need the Kubernetes ecosystem, portability or a platform team’s custom tooling</span></label>
+<label class="opt"><input type="radio" name="d18-q3" value="2"><span>When you want the least operational overhead</span></label>
+<label class="opt"><input type="radio" name="d18-q3" value="3"><span>When you need scale to zero</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Kubernetes adds power and portability at the cost of operational effort.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html" target="_blank" rel="noopener">Amazon ECS developer guide</a></li>
+<li><a href="https://learn.microsoft.com/azure/container-apps/overview" target="_blank" rel="noopener">Azure Container Apps overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/guide/choose-azure-container-service" target="_blank" rel="noopener">Choose an Azure container service</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 18 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m04-compute.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-17.html"><span>Previous: day 17</span>Auto scaling and self-healing compute</a><a class="next" href="day-19.html"><span>Next: day 19</span>Serverless compute and PaaS web hosting</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

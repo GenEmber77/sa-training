@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 21: Object storage – S3 and Blob Storage | SA in 50 days</title>
+<meta name="description" content="Storage classes and access tiers, lifecycle rules, versioning, replication, immutability and redundancy options.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#0096D6" data-day-page="21">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class="on"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m5">Module 5: Storage</a></p>
+    <h1><span class="day-n">Day 21</span> Object storage – S3 and Blob Storage</h1>
+    <p class="lede">Storage classes and access tiers, lifecycle rules, versioning, replication, immutability and redundancy options.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-104</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>S3</li><li>S3 Intelligent-Tiering</li><li>S3 Glacier</li><li>Object Lock</li><li>Replication</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Blob Storage</li><li>Access tiers</li><li>Lifecycle management</li><li>Immutable storage</li><li>Object replication</li></ul></div>
+  </header>
+  <figure class="video" id="video">
+  <video controls preload="none" playsinline poster="../videos/v05.jpg" src="../videos/v05.mp4"></video>
+  <figcaption><strong>Storing data the right way</strong> <span class="dur">1:23</span></figcaption>
+  <details class="transcript"><summary>Read the transcript</summary><p>Storage is cheap until it isn&#x27;t. Choose the type, the tier and the redundancy on purpose.</p><p>Object storage holds files of any size, reached over HTTP. It&#x27;s the cheapest and most durable option.</p><p>Block storage is a virtual disk attached to one machine, for operating systems and databases.</p><p>File storage is a shared network drive that many servers can mount at once.</p><p>Lifecycle rules move data to cheaper tiers as it ages.</p><p>Colder tiers cost less to store but more to read, and archived data takes hours to bring back.</p><p>When access is unpredictable, S3 Intelligent-Tiering moves objects for you.</p><p>Every option keeps several copies, so a failed disk never loses data.</p><p>S3 spreads standard classes across zones. On Azure, choose zone-redundant storage.</p><p>For a regional disaster, replicate to a second region.</p><p>Write-once retention protects backups from ransomware and from mistakes.</p><p>Keep storage private, hand out short-lived links, give apps identities instead of keys, and use private endpoints inside your network.</p></details>
+</figure>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Object storage is the cheapest, most durable place for data and the backbone of data lakes, backups, static sites and media. Choosing tiers and lifecycle rules well is one of the easiest cost wins an architect can make.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th class="aws">AWS S3 storage class</th>
+<th class="azure">Azure Blob equivalent</th>
+<th>Use for</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3 Standard</td>
+<td>Hot tier</td>
+<td>Frequently accessed data</td>
+<td>Highest storage price</td>
+</tr>
+<tr>
+<td>S3 Intelligent-Tiering</td>
+<td>Lifecycle rules based on last access time</td>
+<td>Unknown or changing access</td>
+<td>Small monitoring fee per object</td>
+</tr>
+<tr>
+<td>S3 Standard-IA / One Zone-IA</td>
+<td>Cool tier</td>
+<td>Accessed monthly-ish</td>
+<td>Minimum duration and retrieval fees</td>
+</tr>
+<tr>
+<td>S3 Glacier Instant Retrieval</td>
+<td>Cold tier</td>
+<td>Quarterly access, millisecond reads</td>
+<td>90-day minimum</td>
+</tr>
+<tr>
+<td>S3 Glacier Flexible Retrieval / Deep Archive</td>
+<td>Archive tier</td>
+<td>Compliance archives</td>
+<td>Hours to rehydrate; 90/180-day minimums</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Durability vs availability:</strong> S3 is designed for 11 nines of durability across ≥3 AZs (except One Zone classes). Azure durability depends on your <strong>redundancy</strong> choice:
+<ul>
+<li><strong>LRS</strong> (3 copies, one data centre), <strong>ZRS</strong> (3 zones), <strong>GRS / RA-GRS</strong> (LRS + async copy to the paired region), <strong>GZRS / RA-GZRS</strong> (ZRS + async geo copy). “RA-” means you can read the secondary.</li>
+</ul>
+</li>
+<li><strong>Versioning + lifecycle:</strong> keep old versions, then expire or tier them. Lifecycle rules move objects between classes/tiers by age or last access.</li>
+<li><strong>Immutability (WORM):</strong> S3 <strong>Object Lock</strong> (governance or compliance mode, legal holds) ↔ Azure <strong>immutable blob storage</strong> (time-based retention and legal holds at container or version level). Ransomware protection and SEC/FINRA-style retention questions point here.</li>
+<li><strong>Replication:</strong> S3 Cross-Region and Same-Region Replication (with Replication Time Control for a 15-minute SLA) ↔ Azure <strong>object replication</strong> between accounts, or GRS at the account level.</li>
+<li><strong>Performance:</strong> S3 scales per prefix (thousands of requests per second per prefix); use multipart upload for large files and Transfer Acceleration for distant uploaders. Azure: premium block blob accounts for low latency; hierarchical namespace (ADLS Gen2) for analytics.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Storage cost is often dominated by <strong>requests and egress</strong>, not GB stored. Put a CDN in front of hot public content.</li>
+<li>Small objects and archive tiers don’t mix: per-object overheads and minimum billable sizes can make archiving millions of tiny files more expensive.</li>
+<li><strong>Exam trap:</strong> “data accessed unpredictably, minimise cost without operational overhead” → S3 Intelligent-Tiering. “Must be retrievable within milliseconds but accessed once a quarter” → Glacier Instant Retrieval / Cold tier.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS: versioned bucket with a lifecycle rule:<pre><code class="language-bash">B=day21-$RANDOM-$(date +%s)
+aws s3api create-bucket --bucket $B --create-bucket-configuration LocationConstraint=ap-southeast-2
+aws s3api put-bucket-versioning --bucket $B --versioning-configuration Status=Enabled
+cat &gt; lc.json &lt;&lt;'EOF'
+{&quot;Rules&quot;:[{&quot;ID&quot;:&quot;tier-and-expire&quot;,&quot;Status&quot;:&quot;Enabled&quot;,&quot;Filter&quot;:{&quot;Prefix&quot;:&quot;logs/&quot;},
+  &quot;Transitions&quot;:[{&quot;Days&quot;:30,&quot;StorageClass&quot;:&quot;STANDARD_IA&quot;},{&quot;Days&quot;:90,&quot;StorageClass&quot;:&quot;GLACIER_IR&quot;}],
+  &quot;NoncurrentVersionExpiration&quot;:{&quot;NoncurrentDays&quot;:30},&quot;Expiration&quot;:{&quot;Days&quot;:365}}]}
+EOF
+aws s3api put-bucket-lifecycle-configuration --bucket $B --lifecycle-configuration file://lc.json
+echo v1 &gt; a.txt &amp;&amp; aws s3 cp a.txt s3://$B/logs/a.txt &amp;&amp; echo v2 &gt; a.txt &amp;&amp; aws s3 cp a.txt s3://$B/logs/a.txt
+aws s3api list-object-versions --bucket $B --prefix logs/a.txt --query &quot;Versions[].VersionId&quot;
+</code></pre>
+</li>
+<li>Azure: ZRS account with a lifecycle policy:<pre><code class="language-bash">az group create -n rg-day21 -l australiaeast
+az storage account create -g rg-day21 -n stday21$RANDOM --sku Standard_ZRS --kind StorageV2 --allow-blob-public-access false
+cat &gt; policy.json &lt;&lt;'EOF'
+{&quot;rules&quot;:[{&quot;enabled&quot;:true,&quot;name&quot;:&quot;tier-logs&quot;,&quot;type&quot;:&quot;Lifecycle&quot;,&quot;definition&quot;:{
+  &quot;filters&quot;:{&quot;blobTypes&quot;:[&quot;blockBlob&quot;],&quot;prefixMatch&quot;:[&quot;logs/&quot;]},
+  &quot;actions&quot;:{&quot;baseBlob&quot;:{&quot;tierToCool&quot;:{&quot;daysAfterModificationGreaterThan&quot;:30},
+                         &quot;tierToArchive&quot;:{&quot;daysAfterModificationGreaterThan&quot;:180},
+                         &quot;delete&quot;:{&quot;daysAfterModificationGreaterThan&quot;:365}}}}}]}
+EOF
+az storage account management-policy create -g rg-day21 --account-name &lt;ACCOUNT&gt; --policy @policy.json
+</code></pre>
+</li>
+<li>Cleanup: empty and delete the bucket (<code>aws s3 rb s3://$B --force</code> won’t remove old versions, so delete versions first or use the console’s <strong>Empty</strong>); <code>az group delete -n rg-day21 --yes</code>.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d21" data-total="3">
+<fieldset class="q" data-answer="3">
+<legend><span class="q-num">Question 1 of 3</span>Which Azure redundancy option survives a zone outage and a regional outage, and lets you read from the secondary region?</legend>
+<label class="opt"><input type="radio" name="d21-q1" value="0"><span>LRS</span></label>
+<label class="opt"><input type="radio" name="d21-q1" value="1"><span>ZRS</span></label>
+<label class="opt"><input type="radio" name="d21-q1" value="2"><span>GRS</span></label>
+<label class="opt"><input type="radio" name="d21-q1" value="3"><span>RA-GZRS</span></label>
+<p class="why" hidden><strong class="verdict"></strong> GZRS replicates across zones in the primary and asynchronously to the secondary; RA- adds read access there.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 2 of 3</span>Regulations require that backup files can’t be deleted or overwritten by anyone, including administrators, for 7 years. Which S3 feature?</legend>
+<label class="opt"><input type="radio" name="d21-q2" value="0"><span>Versioning only</span></label>
+<label class="opt"><input type="radio" name="d21-q2" value="1"><span>A bucket policy denying DeleteObject</span></label>
+<label class="opt"><input type="radio" name="d21-q2" value="2"><span>Object Lock in compliance mode with a 7-year retention period</span></label>
+<label class="opt"><input type="radio" name="d21-q2" value="3"><span>S3 Glacier Deep Archive</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Compliance mode can’t be shortened or removed by any user, including root, until retention expires.</p>
+</fieldset>
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 3 of 3</span>Access patterns for a 500 TB dataset are unknown and change over time. What minimises cost with no manual effort?</legend>
+<label class="opt"><input type="radio" name="d21-q3" value="0"><span>S3 Intelligent-Tiering</span></label>
+<label class="opt"><input type="radio" name="d21-q3" value="1"><span>S3 Standard with manual moves</span></label>
+<label class="opt"><input type="radio" name="d21-q3" value="2"><span>S3 One Zone-IA</span></label>
+<label class="opt"><input type="radio" name="d21-q3" value="3"><span>S3 Glacier Deep Archive</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Intelligent-Tiering moves objects between access tiers automatically based on usage.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html" target="_blank" rel="noopener">S3 storage classes</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview" target="_blank" rel="noopener">Azure Blob access tiers</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-redundancy" target="_blank" rel="noopener">Azure Storage redundancy</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 21 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m05-storage.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-20.html"><span>Previous: day 20</span>Choosing compute and batch processing</a><a class="next" href="day-22.html"><span>Next: day 22</span>Block and file storage</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

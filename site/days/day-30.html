@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 30: Database high availability, DR and migration | SA in 50 days</title>
+<meta name="description" content="Multi-AZ, replicas, backups and global databases versus zone redundancy, geo-replication and failover groups, plus DMS.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#8C5A3C" data-day-page="30">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on"></span></div>
+    <p class="day-where"><a href="../index.html#m6">Module 6: Databases</a></p>
+    <h1><span class="day-n">Day 30</span> Database high availability, DR and migration</h1>
+    <p class="lede">Multi-AZ, replicas, backups and global databases versus zone redundancy, geo-replication and failover groups, plus DMS.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>RDS Multi-AZ</li><li>Aurora Global Database</li><li>AWS Backup</li><li>DMS</li><li>Schema Conversion</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Zone-redundant SQL</li><li>Active geo-replication</li><li>Failover groups</li><li>Azure Backup</li><li>Azure Database Migration Service</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-26.html#video">day 26</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Databases dominate RTO and RPO. AZ-305’s business continuity domain asks for HA and backup solutions for relational and non-relational data; SAA-C03 asks which RDS/Aurora feature meets a given recovery target.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th class="aws">AWS</th>
+<th class="azure">Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Survive an AZ failure automatically</td>
+<td>RDS <strong>Multi-AZ</strong> (instance: synchronous standby; cluster: 2 readable standbys) / Aurora replicas in other AZs</td>
+<td><strong>Zone-redundant</strong> configuration (SQL Database, Flexible Server HA zone-redundant)</td>
+</tr>
+<tr>
+<td>Point-in-time restore</td>
+<td>Automated backups (up to 35 days)</td>
+<td>Automated backups with PITR (1–35 days), long-term retention (up to 10 years)</td>
+</tr>
+<tr>
+<td>Cross-region DR for reads and failover</td>
+<td>Cross-region read replicas; <strong>Aurora Global Database</strong> (typical lag &lt; 1 s, managed switchover/failover)</td>
+<td><strong>Active geo-replication</strong> (up to 4 readable secondaries); <strong>failover groups</strong> (group of DBs, listener endpoints that follow failover)</td>
+</tr>
+<tr>
+<td>Centralised backup policy</td>
+<td>AWS Backup (cross-account, cross-region copies, vault lock)</td>
+<td>Azure Backup / Backup vaults, Backup center</td>
+</tr>
+<tr>
+<td>NoSQL multi-region</td>
+<td>DynamoDB global tables</td>
+<td>Cosmos DB multi-region (writes) with service-managed failover</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td><strong>DMS</strong> (full load + CDC), <strong>DMS Schema Conversion</strong> for heterogeneous engines</td>
+<td><strong>Azure Database Migration Service</strong>, Azure SQL migration extension, native log shipping/LRS for SQL MI</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>RPO</strong> = how much data you can lose (synchronous replication → ~0; asynchronous → seconds/minutes; backups → hours). <strong>RTO</strong> = how long to recover.</li>
+<li><strong>Failover groups</strong> give apps stable read-write and read-only listener endpoints, so connection strings don’t change after failover.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Multi-AZ is for HA, <strong>not</strong> for scaling reads (classic Multi-AZ instance standbys aren’t readable) and <strong>not</strong> for DR across regions.</li>
+<li>Test restores. A backup that’s never been restored is a hope, not a plan. Automate a monthly restore drill.</li>
+<li><strong>Homogeneous</strong> migrations (SQL Server → SQL MI, PostgreSQL → PostgreSQL) are low-risk with native tools; <strong>heterogeneous</strong> (Oracle → PostgreSQL) needs schema/code conversion and much more testing.</li>
+<li><strong>Exam trap:</strong> “RPO of seconds and RTO under a minute across regions for MySQL/PostgreSQL” → Aurora Global Database. “Group of Azure SQL databases fail over together with same connection string” → failover group.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>Azure: add a geo-secondary and a failover group to yesterday’s or a new SQL database:<pre><code class="language-bash">az sql server create -g rg-day26 -n sql-day30-dr-$RANDOM -l australiasoutheast --enable-ad-only-auth \
+  --external-admin-principal-type User --external-admin-name $ME --external-admin-sid $MEID
+az sql failover-group create -g rg-day26 -s &lt;PRIMARY_SERVER&gt; --partner-server &lt;DR_SERVER&gt; -n fg-day30 \
+  --add-db appdb --failover-policy Automatic --grace-period 1
+az sql failover-group set-primary -g rg-day26 -s &lt;DR_SERVER&gt; -n fg-day30
+</code></pre>
+Note the listener name <code>fg-day30.database.windows.net</code> stays the same after the switch.</li>
+<li>AWS: read the DMS docs and sketch a migration of an on-prem SQL Server to Aurora PostgreSQL: source endpoint, replication instance (or DMS Serverless), schema conversion, full load + CDC, cut-over.</li>
+<li>Write RPO/RTO for: RDS Single-AZ with daily snapshots; RDS Multi-AZ; Aurora Global Database; Azure SQL with failover group.</li>
+<li>Cleanup: delete the failover group and both servers (<code>az group delete -n rg-day26 --yes</code>).</li>
+</ol>
+<h2 id="module-review">Module review</h2>
+<p>Decision drill: for each of these, pick a database on each cloud and justify it in two lines: a banking ledger; a shopping cart; product search; IoT telemetry; a CMS for a news site.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d30" data-total="3">
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 1 of 3</span>Classic RDS Multi-AZ (instance deployment) protects against what?</legend>
+<label class="opt"><input type="radio" name="d30-q1" value="0"><span>An AZ or instance failure, with automatic failover to a synchronous standby</span></label>
+<label class="opt"><input type="radio" name="d30-q1" value="1"><span>Regional outages</span></label>
+<label class="opt"><input type="radio" name="d30-q1" value="2"><span>Read-heavy workloads</span></label>
+<label class="opt"><input type="radio" name="d30-q1" value="3"><span>Accidental table drops</span></label>
+<p class="why" hidden><strong class="verdict"></strong> The standby is synchronous and in another AZ; it isn’t readable and doesn’t protect against logical errors.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>Ten Azure SQL databases must fail over to another region together, and apps must not change connection strings. What do you configure?</legend>
+<label class="opt"><input type="radio" name="d30-q2" value="0"><span>Active geo-replication per database</span></label>
+<label class="opt"><input type="radio" name="d30-q2" value="1"><span>A failover group with its listener endpoints</span></label>
+<label class="opt"><input type="radio" name="d30-q2" value="2"><span>Long-term backup retention</span></label>
+<label class="opt"><input type="radio" name="d30-q2" value="3"><span>Zone redundancy</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Failover groups fail over a set of databases together and provide stable listener DNS names.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>An Oracle database must move to Aurora PostgreSQL with minimal downtime. Which AWS approach?</legend>
+<label class="opt"><input type="radio" name="d30-q3" value="0"><span>Native Oracle Data Guard to Aurora</span></label>
+<label class="opt"><input type="radio" name="d30-q3" value="1"><span>DMS Schema Conversion for schema and code, then DMS full load plus change data capture</span></label>
+<label class="opt"><input type="radio" name="d30-q3" value="2"><span>Export to S3 and import with Athena</span></label>
+<label class="opt"><input type="radio" name="d30-q3" value="3"><span>AWS Backup restore</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Heterogeneous migrations need schema conversion, and CDC keeps the target in sync until cut-over.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html" target="_blank" rel="noopener">RDS Multi-AZ deployments</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db" target="_blank" rel="noopener">Azure SQL failover groups</a></li>
+<li><a href="https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html" target="_blank" rel="noopener">AWS Database Migration Service</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 30 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m06-databases.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-29.html"><span>Previous: day 29</span>Analytics and data integration</a><a class="next" href="day-31.html"><span>Next: day 31</span>Messaging – queues and topics</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

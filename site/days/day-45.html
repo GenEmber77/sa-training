@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 45: Chaos engineering and resilience testing | SA in 50 days</title>
+<meta name="description" content="AWS Fault Injection Service and Resilience Hub versus Azure Chaos Studio, game days, and the module review.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#1F3F8F" data-day-page="45">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on"></span></div>
+    <p class="day-where"><a href="../index.html#m9">Module 9: Resilience and migration</a></p>
+    <h1><span class="day-n">Day 45</span> Chaos engineering and resilience testing</h1>
+    <p class="lede">AWS Fault Injection Service and Resilience Hub versus Azure Chaos Studio, game days, and the module review.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>Fault Injection Service</li><li>Resilience Hub</li><li>Route 53 ARC</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Chaos Studio</li><li>Azure Load Testing</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-41.html#video">day 41</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>You don’t know your system is resilient until you’ve broken it on purpose. Mature organisations run controlled experiments to prove their HA and DR designs actually work.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Chaos engineering loop:</strong> define steady state (SLO metrics) → hypothesise (“if one AZ’s instances die, p99 latency stays under 500 ms”) → inject a fault with a limited blast radius and stop conditions → observe → fix → repeat.</li>
+<li><strong>AWS Fault Injection Service (FIS):</strong> experiment templates with actions (stop/terminate instances, throttle APIs, inject CPU/memory stress via SSM, network disruption, AZ power interruption scenarios), targets, and <strong>stop conditions</strong> tied to CloudWatch alarms.</li>
+<li><strong>Azure Chaos Studio:</strong> service-direct faults (shut down VMs, fail over Cosmos DB, AKS chaos via Chaos Mesh) and agent-based faults (CPU, memory, network latency inside VMs), with experiments and selectors.</li>
+<li><strong>AWS Resilience Hub:</strong> assesses an app against RTO/RPO targets and recommends improvements.</li>
+<li><strong>Load testing:</strong> Azure Load Testing (JMeter/Locust), Distributed Load Testing on AWS solution; test before peak events.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Start in non-production, small blast radius, with automatic stop conditions; graduate to production game days once observability is solid.</li>
+<li>Test the <strong>people and runbooks</strong> too: who notices, who decides, how long does failover really take?</li>
+<li>Results feed the risk register you started on day 4.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS FIS: create an experiment template that stops 50% of instances tagged <code>lab=day17</code> in your ASG for 5 minutes, with a stop condition on an ALB 5xx alarm. Run it and watch the ASG replace instances. (Console: FIS → Experiment templates → Create.)</li>
+<li>Azure Chaos Studio: onboard your day-17 scale set as a target (Chaos Studio → Targets → enable service-direct), create an experiment with the “VMSS Shutdown” fault for 5 minutes, grant the experiment identity the required role, and run it.</li>
+<li>Write the outcome as a short experiment report: hypothesis, method, observations, actions.</li>
+<li>Cleanup: delete experiments and templates and any remaining lab resources.</li>
+</ol>
+<h2 id="module-review">Module review</h2>
+<p>You should now be able to explain: composite SLAs, the four DR strategies with tooling on both clouds, the 7 Rs, Arc vs Outposts, and how to prove resilience with chaos experiments.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d45" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>What protects production during an AWS FIS experiment if things go wrong?</legend>
+<label class="opt"><input type="radio" name="d45-q1" value="0"><span>Running it only at night</span></label>
+<label class="opt"><input type="radio" name="d45-q1" value="1"><span>Stop conditions linked to CloudWatch alarms that halt the experiment automatically</span></label>
+<label class="opt"><input type="radio" name="d45-q1" value="2"><span>Disabling monitoring</span></label>
+<label class="opt"><input type="radio" name="d45-q1" value="3"><span>Using Spot instances</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Stop conditions end an experiment when guardrail metrics breach thresholds.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>Which Azure service runs controlled fault-injection experiments against VMs, AKS and Cosmos DB?</legend>
+<label class="opt"><input type="radio" name="d45-q2" value="0"><span>Azure Load Testing</span></label>
+<label class="opt"><input type="radio" name="d45-q2" value="1"><span>Azure Chaos Studio</span></label>
+<label class="opt"><input type="radio" name="d45-q2" value="2"><span>Azure Site Recovery</span></label>
+<label class="opt"><input type="radio" name="d45-q2" value="3"><span>Azure Advisor</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Chaos Studio provides service-direct and agent-based faults with experiments and permissions.</p>
+</fieldset>
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 3 of 3</span>What is the first step of a chaos experiment?</legend>
+<label class="opt"><input type="radio" name="d45-q3" value="0"><span>Define the steady state and a hypothesis about it</span></label>
+<label class="opt"><input type="radio" name="d45-q3" value="1"><span>Terminate random production servers</span></label>
+<label class="opt"><input type="radio" name="d45-q3" value="2"><span>Buy more capacity</span></label>
+<label class="opt"><input type="radio" name="d45-q3" value="3"><span>Disable alerts to avoid noise</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Without a measurable steady state you can’t tell whether the system tolerated the fault.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/fis/latest/userguide/what-is.html" target="_blank" rel="noopener">AWS Fault Injection Service</a></li>
+<li><a href="https://learn.microsoft.com/azure/chaos-studio/chaos-studio-overview" target="_blank" rel="noopener">Azure Chaos Studio</a></li>
+<li><a href="https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html" target="_blank" rel="noopener">AWS Resilience Hub</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 45 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m09-resilience-migration.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-44.html"><span>Previous: day 44</span>Hybrid and multi-cloud architecture</a><a class="next" href="day-46.html"><span>Next: day 46</span>Architecture documentation – C4, ADRs, NFRs and estimates</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

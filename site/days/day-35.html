@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 35: Microservices and cloud design patterns | SA in 50 days</title>
+<meta name="description" content="Strangler fig, CQRS, event sourcing, circuit breakers, retries and configuration management, plus the module review.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#D9578E" data-day-page="35">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on"></span></div>
+    <p class="day-where"><a href="../index.html#m7">Module 7: Integration</a></p>
+    <h1><span class="day-n">Day 35</span> Microservices and cloud design patterns</h1>
+    <p class="lede">Strangler fig, CQRS, event sourcing, circuit breakers, retries and configuration management, plus the module review.</p>
+    <div class="facts">
+      <span class="fact">About 2.5 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>AppConfig</li><li>Parameter Store</li><li>X-Ray</li><li>CloudMap</li><li>VPC Lattice</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>App Configuration</li><li>Application Insights</li><li>Dapr in Container Apps</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-31.html#video">day 31</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Patterns are the vocabulary of architects. When you can name the pattern, you can explain a design in one sentence and spot its failure modes.</p>
+<h2 id="patterns-worth-memorising">Patterns worth memorising</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Problem it solves</th>
+<th>Cloud building blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Strangler fig</strong></td>
+<td>Replace a monolith gradually</td>
+<td>ALB/APIM/Front Door routes some paths to new services</td>
+</tr>
+<tr>
+<td><strong>Anti-corruption layer</strong></td>
+<td>Protect a new model from a legacy one</td>
+<td>Adapter service or APIM policies</td>
+</tr>
+<tr>
+<td><strong>CQRS</strong></td>
+<td>Reads and writes need different models or scale</td>
+<td>Write to SQL/DynamoDB, project to a read store (search, cache, Cosmos DB) via streams/change feed</td>
+</tr>
+<tr>
+<td><strong>Event sourcing</strong></td>
+<td>Need full history and replay</td>
+<td>Append-only store (Kinesis/Event Hubs/DynamoDB/Cosmos DB) + projections</td>
+</tr>
+<tr>
+<td><strong>Retry with exponential backoff + jitter</strong></td>
+<td>Transient failures</td>
+<td>SDK retry config, Polly, resilience4j</td>
+</tr>
+<tr>
+<td><strong>Circuit breaker</strong></td>
+<td>Stop hammering a failing dependency</td>
+<td>Library or service mesh; fallbacks</td>
+</tr>
+<tr>
+<td><strong>Bulkhead</strong></td>
+<td>One failure shouldn’t sink everything</td>
+<td>Separate pools, queues, reserved concurrency</td>
+</tr>
+<tr>
+<td><strong>Throttling / rate limiting</strong></td>
+<td>Protect shared resources</td>
+<td>API gateway, token buckets in Redis</td>
+</tr>
+<tr>
+<td><strong>Backends for frontends</strong></td>
+<td>Different clients need different APIs</td>
+<td>One gateway route/API per client type</td>
+</tr>
+<tr>
+<td><strong>Sidecar / ambassador</strong></td>
+<td>Cross-cutting concerns without code changes</td>
+<td>Dapr, Envoy, App Mesh successors (ECS Service Connect, VPC Lattice)</td>
+</tr>
+<tr>
+<td><strong>External configuration store</strong></td>
+<td>Change config/feature flags without redeploys</td>
+<td>AWS AppConfig (feature flags, safe rollout), Azure App Configuration (+ Key Vault references)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Note: <strong>AWS App Mesh</strong> reached end of support in September 2026. Use <strong>ECS Service Connect</strong>, <strong>VPC Lattice</strong> or an open-source mesh on EKS.</li>
+</ul>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Microservices are an organisational choice (independent teams and deployments), not a performance trick. A well-structured modular monolith is often the right first step.</li>
+<li>Every network hop needs a <strong>timeout, a retry budget and observability</strong>. Distributed tracing (X-Ray/CloudWatch Application Signals, Application Insights/OpenTelemetry) is not optional.</li>
+<li><strong>Exam trap:</strong> “migrate a monolith incrementally with minimal risk” → strangler fig behind a load balancer or API gateway, not a big-bang rewrite.</li>
+</ul>
+<h2 id="hands-on-lab-design-exercise">Hands-on lab: design exercise</h2>
+<p>Take a monolithic e-commerce app (catalogue, cart, orders, payments, notifications) and produce:</p>
+<ol>
+<li>A target microservice map with each service’s data store on AWS and on Azure.</li>
+<li>The strangler sequence: which service you’d extract first and why (usually a leaf with clear boundaries, such as notifications).</li>
+<li>Where you’d use events vs messages vs synchronous calls.</li>
+<li>A feature flag rollout plan using AppConfig or App Configuration.</li>
+</ol>
+<p>Draw it (draw.io, Excalidraw or on paper) and keep it for the capstone.</p>
+<h2 id="module-review">Module review</h2>
+<p>Explain these in one sentence each: visibility timeout; Service Bus sessions; EventBridge vs SNS; Event Grid vs Event Hubs; HTTP API vs REST API; saga compensation; strangler fig.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d35" data-total="3">
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 1 of 3</span>A company wants to move a monolith to microservices without a risky big-bang rewrite. Which pattern?</legend>
+<label class="opt"><input type="radio" name="d35-q1" value="0"><span>Strangler fig, routing selected paths to new services over time</span></label>
+<label class="opt"><input type="radio" name="d35-q1" value="1"><span>Event sourcing</span></label>
+<label class="opt"><input type="radio" name="d35-q1" value="2"><span>Bulkhead</span></label>
+<label class="opt"><input type="radio" name="d35-q1" value="3"><span>Sidecar</span></label>
+<p class="why" hidden><strong class="verdict"></strong> The strangler fig pattern replaces functionality piece by piece behind a routing layer.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>A downstream API is failing and your service keeps retrying, making things worse. Which pattern helps?</legend>
+<label class="opt"><input type="radio" name="d35-q2" value="0"><span>Retry without limits</span></label>
+<label class="opt"><input type="radio" name="d35-q2" value="1"><span>Circuit breaker with a fallback</span></label>
+<label class="opt"><input type="radio" name="d35-q2" value="2"><span>CQRS</span></label>
+<label class="opt"><input type="radio" name="d35-q2" value="3"><span>Claim check</span></label>
+<p class="why" hidden><strong class="verdict"></strong> A circuit breaker stops calls for a period after repeated failures and lets the dependency recover.</p>
+</fieldset>
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 3 of 3</span>AWS App Mesh is no longer supported. Which AWS options provide service-to-service connectivity for ECS services?</legend>
+<label class="opt"><input type="radio" name="d35-q3" value="0"><span>ECS Service Connect or Amazon VPC Lattice</span></label>
+<label class="opt"><input type="radio" name="d35-q3" value="1"><span>AWS Proton</span></label>
+<label class="opt"><input type="radio" name="d35-q3" value="2"><span>Elastic Beanstalk</span></label>
+<label class="opt"><input type="radio" name="d35-q3" value="3"><span>AWS Cloud9</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Service Connect and VPC Lattice provide service discovery, routing and observability between services.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/architecture/patterns/" target="_blank" rel="noopener">Cloud design patterns (Azure Architecture Center)</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/introduction.html" target="_blank" rel="noopener">AWS Prescriptive Guidance: cloud design patterns</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-app-configuration/overview" target="_blank" rel="noopener">Azure App Configuration</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 35 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m07-integration.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-34.html"><span>Previous: day 34</span>Workflow orchestration and sagas</a><a class="next" href="day-36.html"><span>Next: day 36</span>Observability – metrics, logs, traces and alerts</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

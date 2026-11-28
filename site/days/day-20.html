@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 20: Choosing compute and batch processing | SA in 50 days</title>
+<meta name="description" content="A decision framework across VMs, containers and serverless, plus AWS Batch and Azure Batch, and the module review.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#E0A000" data-day-page="20">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on"></span></div>
+    <p class="day-where"><a href="../index.html#m4">Module 4: Compute</a></p>
+    <h1><span class="day-n">Day 20</span> Choosing compute and batch processing</h1>
+    <p class="lede">A decision framework across VMs, containers and serverless, plus AWS Batch and Azure Batch, and the module review.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>AWS Batch</li><li>Elastic Beanstalk</li><li>Lightsail</li><li>Outposts</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure Batch</li><li>App Service</li><li>Container Apps jobs</li><li>Azure Local</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-16.html#video">day 16</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>“Which compute service would you choose and why?” is the most common architect interview question. A structured answer beats a favourite service every time.</p>
+<h2 id="decision-framework">Decision framework</h2>
+<p>Ask in this order:</p>
+<ol>
+<li><strong>Can it be SaaS or a managed service?</strong> (Don’t build email, search or identity yourself.)</li>
+<li><strong>Is the work event-driven and short (&lt; 15 min)?</strong> → Lambda / Azure Functions.</li>
+<li><strong>Is it a containerised web app or worker?</strong> → ECS on Fargate / Azure Container Apps. Need Kubernetes features? → EKS / AKS.</li>
+<li><strong>Is it a classic web app you want to host with minimum change?</strong> → App Service (Azure) or Elastic Beanstalk / containers (AWS).</li>
+<li><strong>Does it need OS-level control, special licensing, GPUs or a lift-and-shift?</strong> → EC2 / Azure VMs with auto scaling.</li>
+<li><strong>Is it big parallel batch (rendering, simulation, genomics)?</strong> → AWS Batch / Azure Batch, usually on Spot.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signal in the requirement</th>
+<th class="aws">AWS answer</th>
+<th class="azure">Azure answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Lift and shift, minimal changes”</td>
+<td>EC2 (+ Application Migration Service)</td>
+<td>Azure VMs (+ Azure Migrate)</td>
+</tr>
+<tr>
+<td>“Least operational overhead for a web API”</td>
+<td>Lambda + API Gateway, or ECS Fargate</td>
+<td>Functions, Container Apps, App Service</td>
+</tr>
+<tr>
+<td>“Thousands of parallel jobs, cost-sensitive”</td>
+<td>AWS Batch on Spot</td>
+<td>Azure Batch with Spot VMs</td>
+</tr>
+<tr>
+<td>“Simple small site, fixed monthly price”</td>
+<td>Lightsail</td>
+<td>App Service Free/Basic, Static Web Apps</td>
+</tr>
+<tr>
+<td>“Must run on-premises with cloud APIs”</td>
+<td>Outposts, ECS/EKS Anywhere</td>
+<td>Azure Local, Arc-enabled Kubernetes</td>
+</tr>
+<tr>
+<td>“Event-driven, unpredictable”</td>
+<td>Lambda</td>
+<td>Functions (Flex Consumption)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Your own Lightsail server (where this site runs) is a good example of the “simple, fixed price” choice: one VM with predictable cost, perfect for a personal site, not for a multi-AZ enterprise workload.</p>
+<h2 id="batch-processing-in-brief">Batch processing in brief</h2>
+<ul>
+<li><strong>AWS Batch:</strong> compute environments (EC2, Spot, Fargate), job queues with priorities, job definitions, array jobs. Combine with Step Functions for pipelines.</li>
+<li><strong>Azure Batch:</strong> pools of VMs (dedicated or Spot), jobs and tasks, auto-scaling formulas. For containerised event-driven jobs, Container Apps <strong>jobs</strong> are often simpler.</li>
+</ul>
+<h2 id="hands-on-lab-design-drill">Hands-on lab: design drill</h2>
+<p>For each scenario, write the service on each cloud, one reason, and one trade-off:</p>
+<ol>
+<li>Image thumbnails created when users upload photos.</li>
+<li>A legacy .NET Framework 4.8 web app with a SQL Server back end, to be moved in 6 weeks.</li>
+<li>A machine-learning team running 2,000 simulation jobs every night.</li>
+<li>A public REST API with 50 requests per second steady, rising to 2,000 during sales.</li>
+<li>A SaaS product team that wants to run the same platform on AWS and Azure.</li>
+</ol>
+<p>Compare your answers with the suggested ones in the quiz explanations and in the <a href="../cheatsheet.html">AWS–Azure service map</a>.</p>
+<h2 id="module-review">Module review</h2>
+<p>Rebuild yesterday’s function or today’s design in IaC (CloudFormation/CDK or Bicep/Terraform). If it takes more than an hour, that’s a sign to practise IaC more in Module 8.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d20" data-total="3">
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 1 of 3</span>Users upload photos and need thumbnails created within seconds. Which design is simplest and cheapest?</legend>
+<label class="opt"><input type="radio" name="d20-q1" value="0"><span>Object storage event → function (S3 event → Lambda, or Blob/Event Grid → Azure Functions)</span></label>
+<label class="opt"><input type="radio" name="d20-q1" value="1"><span>A fleet of VMs polling the bucket every minute</span></label>
+<label class="opt"><input type="radio" name="d20-q1" value="2"><span>A Kubernetes cluster with a cron job</span></label>
+<label class="opt"><input type="radio" name="d20-q1" value="3"><span>AWS Batch with Spot</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Event-driven serverless matches bursty, short tasks and costs nothing when idle.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 2 of 3</span>A legacy .NET Framework 4.8 app must move to Azure quickly with minimal code change. Which target is usually best?</legend>
+<label class="opt"><input type="radio" name="d20-q2" value="0"><span>Azure Functions</span></label>
+<label class="opt"><input type="radio" name="d20-q2" value="1"><span>Azure Container Apps with Linux containers</span></label>
+<label class="opt"><input type="radio" name="d20-q2" value="2"><span>App Service (Windows) or Azure VMs</span></label>
+<label class="opt"><input type="radio" name="d20-q2" value="3"><span>AKS with Linux nodes</span></label>
+<p class="why" hidden><strong class="verdict"></strong> .NET Framework needs Windows; App Service for Windows or a VM is the low-change path.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>2,000 independent simulation jobs run every night and can tolerate interruption. Which is the most cost-effective?</legend>
+<label class="opt"><input type="radio" name="d20-q3" value="0"><span>Reserved VMs sized for the peak</span></label>
+<label class="opt"><input type="radio" name="d20-q3" value="1"><span>AWS Batch or Azure Batch on Spot capacity</span></label>
+<label class="opt"><input type="radio" name="d20-q3" value="2"><span>Lambda with provisioned concurrency</span></label>
+<label class="opt"><input type="radio" name="d20-q3" value="3"><span>App Service Premium</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Batch services schedule large parallel workloads, and Spot makes them cheap.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree" target="_blank" rel="noopener">Azure compute decision tree</a></li>
+<li><a href="https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html" target="_blank" rel="noopener">AWS Batch</a></li>
+<li><a href="https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html" target="_blank" rel="noopener">Choosing an AWS compute service</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 20 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m04-compute.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-19.html"><span>Previous: day 19</span>Serverless compute and PaaS web hosting</a><a class="next" href="day-21.html"><span>Next: day 21</span>Object storage – S3 and Blob Storage</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

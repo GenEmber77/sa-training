@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 44: Hybrid and multi-cloud architecture | SA in 50 days</title>
+<meta name="description" content="Azure Arc, Azure Local and AWS Outposts, connecting AWS to Azure, and when multi-cloud is (and isn&#x27;t) worth it.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#1F3F8F" data-day-page="44">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class="on"></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m9">Module 9: Resilience and migration</a></p>
+    <h1><span class="day-n">Day 44</span> Hybrid and multi-cloud architecture</h1>
+    <p class="lede">Azure Arc, Azure Local and AWS Outposts, connecting AWS to Azure, and when multi-cloud is (and isn&#x27;t) worth it.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>Outposts</li><li>ECS Anywhere</li><li>EKS Anywhere</li><li>Systems Manager hybrid nodes</li><li>Site-to-Site VPN</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Azure Arc</li><li>Azure Local</li><li>VPN Gateway</li><li>Azure Monitor for hybrid</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-41.html#video">day 41</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>You’re preparing for both clouds, so expect interview questions like “how would you connect AWS and Azure?” and “should we go multi-cloud?”. A balanced answer shows senior judgement.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Hybrid management:</strong> <strong>Azure Arc</strong> projects servers, Kubernetes clusters and data services running anywhere (on-prem, AWS, GCP) into Azure Resource Manager, so you can apply Azure Policy, Defender for Cloud, Azure Monitor and RBAC to them. AWS <strong>Systems Manager</strong> hybrid activations do patching/inventory/run-command for on-prem and other-cloud servers.</li>
+<li><strong>Cloud on-premises:</strong> AWS <strong>Outposts</strong> (racks and servers running AWS services on-site), <strong>Azure Local</strong> (formerly Azure Stack HCI) for running Azure-managed infrastructure on your hardware, Arc-enabled Kubernetes and data services.</li>
+<li><strong>Containers anywhere:</strong> ECS Anywhere, EKS Anywhere / EKS hybrid nodes, Arc-enabled Kubernetes.</li>
+<li><strong>Connecting AWS and Azure:</strong> Site-to-Site VPN between an AWS Transit Gateway or virtual private gateway and an Azure VPN Gateway (BGP, redundant tunnels), or a private interconnect through a colocation provider (Direct Connect + ExpressRoute meeting at an exchange such as Equinix/Megaport). Plan non-overlapping CIDRs and DNS forwarding both ways.</li>
+<li><strong>Identity across clouds:</strong> Entra ID as the IdP for AWS IAM Identity Center (SAML + SCIM provisioning) is a very common enterprise pattern.</li>
+</ul>
+<h2 id="when-multi-cloud-makes-sense">When multi-cloud makes sense</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Good reasons</th>
+<th>Weak reasons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acquired company runs on the other cloud</td>
+<td>“Avoid lock-in” with no exit plan or budget</td>
+</tr>
+<tr>
+<td>Best-of-breed service (for example a specific AI model or analytics platform)</td>
+<td>Lowest-common-denominator design that uses neither cloud well</td>
+</tr>
+<tr>
+<td>Regulatory or customer requirement</td>
+<td>Assuming it improves availability automatically</td>
+</tr>
+<tr>
+<td>Negotiating leverage at enterprise scale</td>
+<td>Doubling skills, tooling and security effort for a small team</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li>Prefer <strong>“right cloud for each workload”</strong> with shared identity, networking, observability and policy over running every app on both clouds.</li>
+<li>Portability costs: Kubernetes, Terraform, OpenTelemetry and Postgres help, but data gravity and egress costs remain.</li>
+<li><strong>Exam trap (AZ-305):</strong> “apply Azure Policy and Defender to servers running in AWS and on-prem” → Azure Arc-enabled servers.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>Connect a Linux VM running in AWS (or your Lightsail server, if you’re comfortable) to <strong>Azure Arc</strong>: portal → Azure Arc → Machines → Add → generate script; run it on the server. Then assign a policy (for example “Configure Linux machines to run Azure Monitor Agent”) and watch compliance.</li>
+<li>Draw the AWS ↔ Azure VPN design: TGW attachment, two tunnels per connection, Azure active-active VPN Gateway, BGP ASNs, CIDRs, DNS resolver endpoints each side.</li>
+<li>Federate IAM Identity Center with Entra ID (read through the official tutorial; do it if you have both admin rights).</li>
+<li>Cleanup: disconnect the server from Arc (<code>azcmagent disconnect</code>) and delete the Arc resource.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d44" data-total="3">
+<fieldset class="q" data-answer="0">
+<legend><span class="q-num">Question 1 of 3</span>A company wants to manage on-prem and AWS-hosted Linux servers with Azure Policy and Defender for Cloud. What do they deploy?</legend>
+<label class="opt"><input type="radio" name="d44-q1" value="0"><span>The Azure Connected Machine agent (Azure Arc-enabled servers)</span></label>
+<label class="opt"><input type="radio" name="d44-q1" value="1"><span>Azure Site Recovery</span></label>
+<label class="opt"><input type="radio" name="d44-q1" value="2"><span>Azure Migrate appliance</span></label>
+<label class="opt"><input type="radio" name="d44-q1" value="3"><span>Azure Bastion</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Arc projects external servers into Azure so Azure management services can govern them.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>What’s the usual way to give workforce users single sign-on to many AWS accounts using Microsoft Entra ID?</legend>
+<label class="opt"><input type="radio" name="d44-q2" value="0"><span>Create IAM users that match Entra users</span></label>
+<label class="opt"><input type="radio" name="d44-q2" value="1"><span>Federate IAM Identity Center with Entra ID using SAML and SCIM provisioning</span></label>
+<label class="opt"><input type="radio" name="d44-q2" value="2"><span>Use AWS Directory Service Simple AD</span></label>
+<label class="opt"><input type="radio" name="d44-q2" value="3"><span>Share the root credentials through Key Vault</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Entra ID acts as the identity provider; Identity Center maps groups to permission sets across accounts.</p>
+</fieldset>
+<fieldset class="q" data-answer="2">
+<legend><span class="q-num">Question 3 of 3</span>Which is the weakest argument for multi-cloud?</legend>
+<label class="opt"><input type="radio" name="d44-q3" value="0"><span>A newly acquired subsidiary runs on the other cloud</span></label>
+<label class="opt"><input type="radio" name="d44-q3" value="1"><span>Regulatory requirements</span></label>
+<label class="opt"><input type="radio" name="d44-q3" value="2"><span>Assuming running on two clouds automatically improves availability with no extra design</span></label>
+<label class="opt"><input type="radio" name="d44-q3" value="3"><span>Using a best-of-breed service only one cloud offers</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Multi-cloud only improves availability with deliberate, tested design, and it adds cost and complexity.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/azure-arc/overview" target="_blank" rel="noopener">Azure Arc overview</a></li>
+<li><a href="https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html" target="_blank" rel="noopener">AWS Outposts</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/saas-apps/aws-single-sign-on-provisioning-tutorial" target="_blank" rel="noopener">Multicloud identity: Entra ID with IAM Identity Center</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 44 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m09-resilience-migration.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-43.html"><span>Previous: day 43</span>Migration strategy and tooling</a><a class="next" href="day-45.html"><span>Next: day 45</span>Chaos engineering and resilience testing</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

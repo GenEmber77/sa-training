@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 9: Secrets, keys and encryption | SA in 50 days</title>
+<meta name="description" content="KMS, Secrets Manager and Parameter Store versus Key Vault, and how envelope encryption actually works.">
+<meta name="theme-color" content="#17202E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fira-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body class="day-page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html" aria-label="Fifty Days to Solution Architect, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 H14 a6 6 0 0 0 6 -6 V10 H28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="22" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="10" r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>SA in 50 days</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="../index.html">Route</a><a href="../projects/index.html">Projects</a><a href="../videos.html">Videos</a><a href="../cheatsheet.html">Service map</a><a href="../exams.html">Exams</a></nav>
+    <a class="progress-pill" href="../index.html#route" data-progress-pill><span data-done-count>0</span> of 50</a>
+  </div>
+</header>
+<main id="main">
+
+<article class="day" style="--c:#7B3FA0" data-day-page="9">
+  <header class="day-head">
+    <div class="day-line" aria-hidden="true"><span class=""></span><span class=""></span><span class=""></span><span class="on"></span><span class=""></span></div>
+    <p class="day-where"><a href="../index.html#m2">Module 2: Identity and security</a></p>
+    <h1><span class="day-n">Day 9</span> Secrets, keys and encryption</h1>
+    <p class="lede">KMS, Secrets Manager and Parameter Store versus Key Vault, and how envelope encryption actually works.</p>
+    <div class="facts">
+      <span class="fact">About 2 h</span>
+      <ul class="fact exams" aria-label="Exams"><li>SAA-C03</li><li>AZ-305</li></ul>
+      
+    </div>
+    <div class="chips aws"><span class="chips-label">AWS</span><ul><li>KMS</li><li>Secrets Manager</li><li>Systems Manager Parameter Store</li><li>ACM</li><li>CloudHSM</li></ul></div><div class="chips azure"><span class="chips-label">Azure</span><ul><li>Key Vault</li><li>Managed HSM</li><li>Azure Dedicated HSM</li></ul></div>
+  </header>
+  <p class="video-link">This module’s video is on <a href="day-06.html#video">day 6</a>.</p>
+  <div class="prose">
+<h2 id="why-it-matters">Why it matters</h2>
+<p>Compliance questions (“customer-managed keys”, “rotate every 90 days”, “keys must never leave an HSM”) are guaranteed on both exams, and real audits ask the same things.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Envelope encryption:</strong> data is encrypted with a data key; the data key is encrypted with a key-encryption key (KEK) held in KMS or Key Vault. You store the encrypted data key next to the data. Rotating the KEK doesn’t require re-encrypting all data.</li>
+<li><strong>Key ownership levels:</strong> provider-managed keys (default, zero effort) → <strong>customer-managed keys (CMK)</strong> in KMS/Key Vault (you control policy, rotation, deletion) → keys in a dedicated HSM or imported key material (BYOK) → external key stores (HYOK).</li>
+<li><strong>Secrets</strong> (database passwords, API keys) are different from <strong>keys</strong>: secrets are retrieved by apps; keys mostly stay inside the service and do crypto operations.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th class="aws">AWS</th>
+<th class="azure">Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managed keys</td>
+<td>KMS (customer managed keys, automatic rotation)</td>
+<td>Key Vault keys (rotation policy)</td>
+</tr>
+<tr>
+<td>Single-tenant HSM</td>
+<td>CloudHSM, KMS custom key store</td>
+<td>Managed HSM, Dedicated HSM</td>
+</tr>
+<tr>
+<td>Secrets with rotation</td>
+<td>Secrets Manager (Lambda rotation, native for RDS)</td>
+<td>Key Vault secrets (Event Grid near-expiry events + Function)</td>
+</tr>
+<tr>
+<td>Cheap config/params</td>
+<td>SSM Parameter Store (SecureString)</td>
+<td>App Configuration (+ Key Vault references)</td>
+</tr>
+<tr>
+<td>TLS certificates</td>
+<td>ACM (free public certs for ALB/CloudFront)</td>
+<td>Key Vault certificates, App Service managed certs</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Key policy + IAM (+ grants)</td>
+<td>Azure RBAC (recommended) or legacy access policies</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="architect-s-lens">Architect’s lens</h2>
+<ul>
+<li><strong>KMS key policies are the root of trust.</strong> If the key policy doesn’t allow the account, IAM policies alone can’t grant use of the key.</li>
+<li>For Key Vault, use the <strong>RBAC permission model</strong>, private endpoints, soft delete and <strong>purge protection</strong> (required for many CMK scenarios like storage and SQL TDE).</li>
+<li>Secrets Manager costs per secret per month; Parameter Store standard parameters are free. Use Secrets Manager when you need rotation or cross-account sharing.</li>
+<li><strong>Exam trap:</strong> “encrypt in transit and at rest with keys the company controls, with audit of every use” → KMS CMK + CloudTrail, or Key Vault CMK + diagnostic logs.</li>
+</ul>
+<h2 id="hands-on-lab">Hands-on lab</h2>
+<ol>
+<li>AWS: create a key, encrypt and decrypt locally:<pre><code class="language-bash">KEY_ID=$(aws kms create-key --description day09 --query KeyMetadata.KeyId --output text)
+aws kms enable-key-rotation --key-id $KEY_ID
+echo &quot;hello architect&quot; &gt; msg.txt
+aws kms encrypt --key-id $KEY_ID --plaintext fileb://msg.txt --query CiphertextBlob --output text | base64 -d &gt; msg.enc
+aws kms decrypt --ciphertext-blob fileb://msg.enc --query Plaintext --output text | base64 -d
+aws secretsmanager create-secret --name day09/db --secret-string '{&quot;user&quot;:&quot;app&quot;,&quot;password&quot;:&quot;Ch4ngeMe!&quot;}'
+</code></pre>
+</li>
+<li>Azure: create an RBAC-mode vault, give yourself Secrets Officer, store and read a secret:<pre><code class="language-bash">az group create -n rg-day09 -l australiaeast
+az keyvault create -g rg-day09 -n kv-day09-$RANDOM --enable-rbac-authorization true --enable-purge-protection true
+KV=$(az keyvault list -g rg-day09 --query [0].name -o tsv)
+az role assignment create --role &quot;Key Vault Secrets Officer&quot; --assignee $(az ad signed-in-user show --query id -o tsv) \
+  --scope $(az keyvault show -n $KV --query id -o tsv)
+az keyvault secret set --vault-name $KV -n db-password --value 'Ch4ngeMe!'
+az keyvault secret show --vault-name $KV -n db-password --query value -o tsv
+</code></pre>
+</li>
+<li>Cleanup: schedule key deletion (<code>aws kms schedule-key-deletion --key-id $KEY_ID --pending-window-in-days 7</code>), delete the secret with <code>--force-delete-without-recovery</code>, delete the resource group. Note that purge protection keeps the vault name reserved for its retention period.</li>
+</ol>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="quiz" data-quiz="d9" data-total="3">
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 1 of 3</span>Why is envelope encryption used instead of sending all data to KMS or Key Vault?</legend>
+<label class="opt"><input type="radio" name="d9-q1" value="0"><span>KMS cannot encrypt data</span></label>
+<label class="opt"><input type="radio" name="d9-q1" value="1"><span>Sending large data is slow and size-limited; data keys encrypt locally and only the small data key is wrapped by the KEK</span></label>
+<label class="opt"><input type="radio" name="d9-q1" value="2"><span>It removes the need for key rotation</span></label>
+<label class="opt"><input type="radio" name="d9-q1" value="3"><span>It is required for TLS</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Services encrypt data locally with a data key; only the data key goes to KMS/Key Vault to be wrapped.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 2 of 3</span>An app needs a database password rotated automatically every 30 days on AWS. Which service fits best?</legend>
+<label class="opt"><input type="radio" name="d9-q2" value="0"><span>SSM Parameter Store standard parameter</span></label>
+<label class="opt"><input type="radio" name="d9-q2" value="1"><span>AWS Secrets Manager with rotation enabled</span></label>
+<label class="opt"><input type="radio" name="d9-q2" value="2"><span>KMS with automatic key rotation</span></label>
+<label class="opt"><input type="radio" name="d9-q2" value="3"><span>An S3 object encrypted with SSE-KMS</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Secrets Manager rotates secrets on a schedule, natively for RDS and with a Lambda function for others.</p>
+</fieldset>
+<fieldset class="q" data-answer="1">
+<legend><span class="q-num">Question 3 of 3</span>Which Key Vault setting prevents a deleted vault or key from being permanently removed during its retention period?</legend>
+<label class="opt"><input type="radio" name="d9-q3" value="0"><span>Soft delete alone</span></label>
+<label class="opt"><input type="radio" name="d9-q3" value="1"><span>Purge protection</span></label>
+<label class="opt"><input type="radio" name="d9-q3" value="2"><span>RBAC authorization</span></label>
+<label class="opt"><input type="radio" name="d9-q3" value="3"><span>Private endpoint</span></label>
+<p class="why" hidden><strong class="verdict"></strong> Purge protection blocks permanent deletion until the retention period ends, which CMK scenarios require.</p>
+</fieldset>
+<p class="quiz-score" aria-live="polite"></p>
+<button type="button" class="btn quiet quiz-reset" hidden>Try the questions again</button>
+</div>
+<h2 id="go-deeper">Go deeper</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html" target="_blank" rel="noopener">AWS KMS concepts</a></li>
+<li><a href="https://learn.microsoft.com/azure/key-vault/general/overview" target="_blank" rel="noopener">Azure Key Vault overview</a></li>
+<li><a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html" target="_blank" rel="noopener">Secrets Manager rotation</a></li>
+</ul>
+
+  </div>
+  <div class="done-bar">
+    <button type="button" class="btn primary" data-toggle-done>Mark day 9 as done</button>
+    <a class="linkish" href="https://github.com/GenEmber77/sa-training/blob/main/content/days/m02-identity-security.md" target="_blank" rel="noopener">Suggest a fix on GitHub</a>
+  </div>
+  <nav class="pager" aria-label="Previous and next day"><a class="prev" href="day-08.html"><span>Previous: day 8</span>Workload identity – roles, managed identities and federation</a><a class="next" href="day-10.html"><span>Next: day 10</span>Threat detection, posture management and edge protection</a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Built for one engineer's 50-day plan. Content checked against the AWS and Microsoft exam guides in November 2026; cloud services change often, so follow the official links when in doubt.</p>
+    <p class="foot-actions">
+      <button type="button" class="linkish" data-export>Back up my progress</button>
+      <label class="linkish">Restore progress<input type="file" accept="application/json" data-import hidden></label>
+      <a href="https://github.com/GenEmber77/sa-training" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>
